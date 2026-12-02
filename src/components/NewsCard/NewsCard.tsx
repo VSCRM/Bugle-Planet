@@ -5,6 +5,7 @@ import {CardImage} from "./CardImage";
 import {CardMeta} from "./CardMeta";
 import {CardTitle} from "./CardTitle";
 import {CardActions} from "./CardActions";
+import {AuthorBadge} from "../AuthorBadge/AuthorBadge";
 import styles from "./NewsCard.module.css";
 
 interface NewsCardProps {
@@ -30,6 +31,12 @@ export function NewsCard({
 				<CardMeta category={article.category} date={article.date} />
 				<CardTitle title={article.title} size={featured ? "32px" : "20px"} />
 				<p className={styles.excerpt}>{article.excerpt}</p>
+				<div className={styles.byline}>
+					<AuthorBadge name={article.author} avatar={article.authorAvatar} />
+				</div>
+				{article.sourceName && (
+					<p className={styles.source}>↗ {article.sourceName}</p>
+				)}
 			</Link>
 			<CardActions isSaved={isSaved} onSave={handleSave} />
 		</article>

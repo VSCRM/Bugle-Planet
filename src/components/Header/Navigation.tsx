@@ -6,11 +6,13 @@
  * auth redirect on /profile and the LoginFormFooter links.
  */
 import {NavLink} from "react-router";
+import {useAuth} from "../../hooks/useAuth";
 import {useLocale} from "../../i18n/LocaleContext";
 import styles from "./Header.module.css";
 
 export function Navigation(): React.ReactElement {
 	const {t} = useLocale();
+	const {user} = useAuth();
 
 	const cls = ({isActive}: {isActive: boolean}): string => {
 		const baseClass = styles.navLink ?? "";
@@ -29,6 +31,16 @@ export function Navigation(): React.ReactElement {
 			<NavLink to="/profile" className={cls}>
 				{t.nav.profile}
 			</NavLink>
+			{user?.role === "JOURNALIST" && (
+				<NavLink to="/journalist/new" className={cls}>
+					{t.nav.createNews}
+				</NavLink>
+			)}
+			{user?.role === "ADMIN" && (
+				<NavLink to="/admin" className={cls}>
+					{t.nav.admin}
+				</NavLink>
+			)}
 		</nav>
 	);
 }

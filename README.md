@@ -1,734 +1,805 @@
-# Bugle Planet — Production TypeScript Edition
+# Bugle Planet
 
-A production-ready, fully bilingual (🇺🇦 UA / 🇬🇧 EN) local news portal for
-Kalush, Ivano-Frankivsk region. Built in **strict TypeScript** with Zod runtime
-validation, a custom i18n system, React 19 features, security hardening,
-code-split bundle, and full test coverage.
+A bilingual (Ukrainian / English) local news portal for Kalush, Ivano-Frankivsk region. Readers browse, search and save news; journalists publish their own; administrators manage users and moderate content. The frontend is a strict-TypeScript single-page app that runs against either a built-in **mock backend** (no server needed) or a real **Spring Boot REST API**.
 
 **Live demo:** [vscrm.github.io/Bugle-Planet](https://vscrm.github.io/Bugle-Planet/)
 
----
+<div align="center">
 
-## Table of Contents
+<a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="MIT"></a>
+<a href="https://react.dev"><img src="https://img.shields.io/badge/React-19-61dafb.svg" alt="React"></a>
+<a href="https://react.dev/reference/react-dom"><img src="https://img.shields.io/badge/React_DOM-19-61dafb.svg" alt="React DOM"></a>
+<a href="https://reactrouter.com"><img src="https://img.shields.io/badge/React_Router-7-ca4245.svg" alt="React Router"></a>
+<a href="https://www.typescriptlang.org"><img src="https://img.shields.io/badge/TypeScript-6-3178c6.svg" alt="TypeScript"></a>
+<a href="https://vite.dev"><img src="https://img.shields.io/badge/Vite-8-646cff.svg" alt="Vite"></a>
+<a href="https://github.com/vitejs/vite-plugin-react"><img src="https://img.shields.io/badge/Vite_React_plugin-6-646cff.svg" alt="Vite React plugin"></a>
+<a href="https://nodejs.org"><img src="https://img.shields.io/badge/Node.js-20.19%2B-339933.svg" alt="Node.js"></a>
+<a href="https://axios-http.com"><img src="https://img.shields.io/badge/Axios-1-5a29e4.svg" alt="Axios"></a>
+<a href="https://zod.dev"><img src="https://img.shields.io/badge/Zod-4-3e67b1.svg" alt="Zod"></a>
+<a href="https://lucide.dev"><img src="https://img.shields.io/badge/Lucide-1-f56565.svg" alt="Lucide"></a>
+<a href="https://fonts.google.com"><img src="https://img.shields.io/badge/Google_Fonts-Playfair_Merriweather-4285f4.svg" alt="Google Fonts"></a>
+<a href="https://www.npmjs.com/package/bcrypt-ts"><img src="https://img.shields.io/badge/bcrypt--ts-8-555555.svg" alt="bcrypt-ts"></a>
+<a href="https://github.com/brix/crypto-js"><img src="https://img.shields.io/badge/crypto--js-4-555555.svg" alt="crypto-js"></a>
+<a href="https://www.emailjs.com/docs/sdk/installation/"><img src="https://img.shields.io/badge/EmailJS-4-ff7a1a.svg" alt="EmailJS"></a>
+<a href="https://www.npmjs.com/package/write-excel-file"><img src="https://img.shields.io/badge/write--excel--file-4-217346.svg" alt="write-excel-file"></a>
+<a href="https://vitest.dev"><img src="https://img.shields.io/badge/Vitest-4-6e9f18.svg" alt="Vitest"></a>
+<a href="https://vitest.dev/guide/ui"><img src="https://img.shields.io/badge/Vitest_UI-4-6e9f18.svg" alt="Vitest UI"></a>
+<a href="https://testing-library.com/docs/react-testing-library/intro"><img src="https://img.shields.io/badge/Testing_Library-16-e33332.svg" alt="Testing Library"></a>
+<a href="https://github.com/testing-library/jest-dom"><img src="https://img.shields.io/badge/jest--dom-6-e33332.svg" alt="jest-dom"></a>
+<a href="https://testing-library.com/docs/user-event/intro"><img src="https://img.shields.io/badge/user--event-14-e33332.svg" alt="user-event"></a>
+<a href="https://github.com/jsdom/jsdom"><img src="https://img.shields.io/badge/jsdom-29-f7df1e.svg" alt="jsdom"></a>
+<a href="https://eslint.org"><img src="https://img.shields.io/badge/ESLint-10-4b32c3.svg" alt="ESLint"></a>
+<a href="https://typescript-eslint.io"><img src="https://img.shields.io/badge/typescript--eslint-8-3178c6.svg" alt="typescript-eslint"></a>
+<a href="https://react.dev/reference/eslint-plugin-react-hooks"><img src="https://img.shields.io/badge/react--hooks_plugin-7-61dafb.svg" alt="react-hooks plugin"></a>
+<a href="https://github.com/ArnaudBarre/eslint-plugin-react-refresh"><img src="https://img.shields.io/badge/react--refresh_plugin-0.5-61dafb.svg" alt="react-refresh plugin"></a>
+<a href="https://github.com/sindresorhus/globals"><img src="https://img.shields.io/badge/globals-17-4b32c3.svg" alt="globals"></a>
+<a href="https://prettier.io"><img src="https://img.shields.io/badge/Prettier-3-ff69b4.svg" alt="Prettier"></a>
+<a href="https://github.com/tschaub/gh-pages"><img src="https://img.shields.io/badge/gh--pages-6-222222.svg" alt="gh-pages"></a>
+<a href="https://pages.github.com"><img src="https://img.shields.io/badge/GitHub_Pages-live_demo-222222.svg" alt="GitHub Pages"></a>
 
-1. [Pages & Routes](#pages--routes)
-2. [Tech Stack](#tech-stack)
-3. [Quick Start](#quick-start)
-4. [Environment Variables](#environment-variables)
-5. [Test Suite](#test-suite)
-6. [Architecture](#architecture)
-7. [i18n — UA / EN](#i18n--ua--en)
-8. [Bilingual News Data](#bilingual-news-data)
-9. [Zod Runtime Validation](#zod-runtime-validation)
-10. [Security](#security)
-11. [Performance & Optimisation](#performance--optimisation)
-12. [CSS Architecture](#css-architecture)
-13. [Project File Tree](#project-file-tree)
-14. [Deployment — GitHub Pages](#deployment--github-pages)
-
----
-
-## Pages & Routes
-
-| Page            | Route              | Auth | Description                                               |
-| --------------- | ------------------ | :--: | --------------------------------------------------------- |
-| Home            | `/`                |  —   | Article grid · search · category filter · sort            |
-| Search          | `/search`          |  —   | Full-text + date filter with live `useTransition`         |
-| Article detail  | `/news/:id`        |  —   | Full article · optimistic save · unauthenticated redirect |
-| Login           | `/login`           |  —   | Email + password sign-in · auto-saves pending article     |
-| Register        | `/register`        |  —   | Account creation · real-time strength meter               |
-| Forgot password | `/forgot-password` |  —   | Requests a 6-digit reset code by email                    |
-| Reset password  | `/reset-password`  |  —   | Enter code + set new password                             |
-| Profile         | `/profile`         |  ✅  | Saved articles · edit profile · sign out                  |
-
-> **Navigation bar shows: Home · Search · Profile.**
-> Login and Register are reachable via form footer links only — never shown in the nav bar.
+</div>
 
 ---
 
-## Tech Stack
+## Contents
 
-| Library / Tool         | Version | Role                                                       |
-| ---------------------- | ------- | ---------------------------------------------------------- |
-| React                  | **19**  | UI — `useOptimistic`, `useTransition`, `StrictMode`        |
-| TypeScript             | **6**   | Static typing (`strict: true`, `noUncheckedIndexedAccess`) |
-| Vite                   | **8**   | Build tool + dev server with HMR                           |
-| React Router           | **7**   | Client-side routing with `basename`                        |
-| Zod                    | **3**   | Runtime validation + `z.infer` type derivation             |
-| bcrypt-ts              | latest  | Client-side bcrypt (no `eval` in application code)         |
-| Axios                  | 1       | HTTP client with CSRF interceptor + timeout                |
-| Lucide React           | latest  | Icon set (tree-shaken per icon)                            |
-| Vitest                 | 4       | Test runner (Vite-native)                                  |
-| @testing-library/react | 16      | Component testing                                          |
+- [Bugle Planet](#bugle-planet)
+  - [Contents](#contents)
+  - [Features](#features)
+  - [Quick start](#quick-start)
+  - [Configuration](#configuration)
+  - [Backend API contract](#backend-api-contract)
+    - [Public and account endpoints](#public-and-account-endpoints)
+    - [Journalist and admin endpoints](#journalist-and-admin-endpoints)
+    - [Conventions](#conventions)
+  - [Roles and pages](#roles-and-pages)
+  - [Images: upload, crop, resize](#images-upload-crop-resize)
+  - [Architecture](#architecture)
+  - [Internationalisation](#internationalisation)
+  - [Runtime validation (Zod)](#runtime-validation-zod)
+  - [Security](#security)
+  - [Performance and accessibility](#performance-and-accessibility)
+  - [Testing](#testing)
+  - [Code quality](#code-quality)
+  - [Project structure](#project-structure)
+    - [Folder map](#folder-map)
+    - [Full tree](#full-tree)
+  - [Deployment (GitHub Pages)](#deployment-github-pages)
+  - [License](#license)
 
 ---
 
-## Quick Start
+## Features
+
+- **News** — card grid, category filter, sorting by date, full-text and date-range search, article page with
+  optimistic "save" and a pending-save that survives the redirect to the login page.
+- **Accounts** — email + password registration and sign-in with a live strength meter, "Sign in with Google",
+  password reset by a 6-digit code, profile editing (nickname, password, journalist full name and photo).
+- **Roles** — `USER`, `JOURNALIST`, `ADMIN`, hidden and guarded in the UI by route guards (the server enforces them too).
+- **Journalist cabinet** — write, edit and delete own news with a picture; the author's name and photo are
+  shown on cards and article pages; a table of own news with view counters.
+- **Admin panel** — manage users (role, block), journalist statistics with CSV / Excel export, moderation of
+  every news item.
+- **Imported news** — items with an external `sourceUrl` show a source link that opens in a new tab.
+- **Picture cropper** — when a photo is chosen, the user decides exactly which part is kept (see
+  [Images](#images-upload-crop-resize)).
+- **Two backends, one code base** — `VITE_USE_MOCK=true` keeps all data in `localStorage` for demos and tests.
+- **Routing** — lazy-loaded pages; an unknown URL falls back to the home page.
+- **UA / EN** — every UI string, validation message, date and the news content itself switch language instantly.
+
+---
+
+## Quick start
+
+Requires Node.js 20.19+ or 22.12+ (a Vite 8 requirement, enforced through `engines` in `package.json`).
 
 ```bash
-npm install            # install all dependencies
-npm run dev            # → http://localhost:5173
-npm run build          # production build → dist/
-npm run preview        # preview at http://localhost:4173/Bugle-Planet/
-npm run lint           # ESLint check
-npm test               # run all tests once (CI mode)
-npm run test:watch     # watch mode for development
-npm run test:coverage  # V8 coverage report
-npm run deploy         # build + push to GitHub Pages
+npm install
+cp .env.example .env      # optional: the defaults already run the mock backend
+npm run dev               # http://localhost:5173
 ```
+
+| Script                 | What it does                                           |
+| ---------------------- | ------------------------------------------------------ |
+| `npm run dev`          | Dev server with hot reload                             |
+| `npm run build`        | Production build to `dist/`                            |
+| `npm run preview`      | Serve the production build on port 4173                |
+| `npm run typecheck`    | `tsc --noEmit` over the whole project                  |
+| `npm run lint`         | ESLint over the whole project                          |
+| `npm run format`       | Format every file with Prettier (writes changes)       |
+| `npm run format:check` | Verify formatting without changing files (use in CI)   |
+| `npm test`             | All tests once (CI mode)                               |
+| `npm run test:watch`   | Tests in watch mode                                    |
+| `npm run test:ui`      | Vitest UI in the browser                               |
+| `npm run deploy`       | Build and publish `dist/` to GitHub Pages (`gh-pages`) |
 
 ---
 
-## Environment Variables
+## Configuration
 
-| Variable                   | Dev (`.env`)            | Production (`.env.production`) |
-| -------------------------- | ----------------------- | ------------------------------ |
-| `VITE_API_URL`             | `http://localhost:3000` | your backend URL               |
-| `VITE_USE_MOCK`            | `true`                  | `false`                        |
-| `VITE_EMAILJS_SERVICE_ID`  | —                       | EmailJS service ID             |
-| `VITE_EMAILJS_TEMPLATE_ID` | —                       | EmailJS template ID            |
-| `VITE_EMAILJS_PUBLIC_KEY`  | —                       | EmailJS public key             |
+Everything is configured through Vite environment variables (`.env`, `.env.production` or the hosting
+platform). Copy [`.env.example`](./.env.example) to `.env`; **`.env` is git-ignored, only the example is committed.**
 
-Copy `.env.example` → `.env` to get started locally.
+| Variable                | Meaning                                                                                  |
+| ----------------------- | ---------------------------------------------------------------------------------------- |
+| `VITE_USE_MOCK`         | `true` — data lives in the browser, no server. `false` — the real backend                |
+| `VITE_API_URL`          | **Required** with the real backend, no default: `https://api.example.com/api`            |
+| `VITE_API_TIMEOUT_MS`   | Request timeout; a sleeping free-tier server may need ~30 s (default `30000`)            |
+| `VITE_BASE_PATH`        | Path the site is served from, e.g. `/Bugle-Planet/` on GitHub Pages (default `/`)        |
+| `VITE_DEV_PROXY_TARGET` | Only for a relative `VITE_API_URL` such as `/api`: where `npm run dev` forwards it       |
+| `VITE_MOCK_DELAY_MS`    | Artificial latency of the mock backend (default `600`)                                   |
+| `VITE_MOCK_*`           | Demo admin / journalist accounts of the **mock** backend; an empty pair means no account |
+| `VITE_EMAILJS_*`        | Reset-code letters in mock mode; when empty, the code is shown on screen instead         |
+
+How the configuration is applied:
+
+- With `VITE_USE_MOCK=false` and no `VITE_API_URL`, the build and the app stop with a message saying what to set.
+- The CSP `connect-src` is generated from `VITE_API_URL` (and EmailJS when configured) by a small Vite plugin,
+  so no address is typed into `index.html`.
+- With the real backend, `vite.config.ts` blanks all `VITE_MOCK_*` values at build time, so a shared `.env`
+  can never leak demo passwords into a production bundle.
+- **Every `VITE_*` value ends up in the public JavaScript.** Real secrets belong only to the backend's own
+  environment. Demo passwords must be throw-away values.
+- `404.html` (the GitHub Pages single-page-app fallback) is generated at build time from `VITE_BASE_PATH`, so renaming the repository needs no file edit.
 
 ---
 
-## Test Suite
+## Backend API contract
 
-**33 test files · 305 tests · stable across 3/3 consecutive runs**
+Used when `VITE_USE_MOCK=false`. Base URL = `VITE_API_URL`; JSON in, JSON out. **Passwords are sent as plain
+text over HTTPS** — the server validates the rules and stores only a salted hash.
 
-```bash
-npm test
-```
+### Public and account endpoints
 
-| Test file                                         | Tests | Coverage area                                                |
-| ------------------------------------------------- | :---: | ------------------------------------------------------------ |
-| `schemas/schemas.test.ts`                         |  56   | Valid ✅ · invalid ❌ · edge cases per Zod schema            |
-| `utils/validation.test.ts`                        |  25   | Validators return correct keys; strength levels              |
-| `i18n/LocaleContext.test.tsx`                     |   8   | Provider · setLocale · localStorage · throws outside         |
-| `i18n/translations.test.ts`                       |   9   | Key parity EN/UK · non-empty strings · interpolation         |
-| `hooks/useValidation.test.tsx`                    |   8   | Key→locale resolution · isValid · clearErrors                |
-| `hooks/useRegisterForm.test.tsx`                  |   6   | Real-time validation · isValid · authError                   |
-| `hooks/useEditProfileForm.test.tsx`               |   7   | Optional password · onSave patch payload                     |
-| `hooks/useLoginForm.test.tsx`                     |   5   | Email validation on change · submit · error code translation |
-| `hooks/useSearch.test.ts`                         |   6   | Text filter · date filter · clear                            |
-| `hooks/useSort.test.ts`                           |   5   | Asc/desc · toggle                                            |
-| `hooks/useArticleActions.test.ts`                 |   6   | Save · unsave · redirect when unauthenticated                |
-| `forms/shared/FormInput.test.tsx`                 |   5   | Label · value · error · aria-invalid                         |
-| `forms/shared/PasswordInput.test.tsx`             |   6   | Show/hide Eye icon · error · aria-pressed                    |
-| `forms/shared/PasswordStrengthHint.test.tsx`      |   7   | Weak/medium/strong bar · ✓/✗ rule checklist                  |
-| `forms/LoginForm/LoginForm.test.tsx`              |   8   | Heading · inputs · 2-row footer · real-time validation       |
-| `forms/RegisterForm/RegisterForm.test.tsx`        |   6   | Heading · disabled submit · strength hint                    |
-| `forms/EditProfileForm/EditProfileForm.test.tsx`  |   6   | Prefill · password error · onCancel                          |
-| `components/ErrorBoundary/ErrorBoundary.test.tsx` |   4   | Normal render · fallback · custom fallback · reset           |
-| `components/ui/Spinner.test.tsx`                  |   3   | Default label · custom label · size                          |
-| `components/NewsCard/NewsCard.test.tsx`           |   9   | Render · link · save button · CSS module class               |
-| `components/SortControl/SortControl.test.tsx`     |   6   | Labels · aria-pressed · toggle                               |
-| `components/Toast/Toast.test.tsx`                 |   6   | Message · onClose · no button without handler · variants     |
-| `pages/HomePage/CategoryFilter.test.tsx`          |   5   | Buttons · aria-pressed · onChange                            |
-| `pages/HomePage/homeHelpers.test.ts`              |   5   | filterByCategory locale sentinel logic                       |
-| `pages/ProfilePage/ProfileInfo.test.tsx`          |   5   | Nickname · @username · avatar · edit callback                |
-| `context/readLocalUser.test.ts`                   |   5   | Valid/invalid/missing localStorage user                      |
-| `security/csrf.test.ts`                           |   3   | Token format · stability · reset                             |
-| `security/inputGuard.test.ts`                     |   8   | XSS · SQLi · size limit · clean input                        |
-| `security/rateLimiter.test.ts`                    |  14   | 5-attempt block · 15-min timeout · rate_limit code format    |
-| `security/sessionGuard.test.ts`                   |   4   | Invalidate sessions > 24 h                                   |
-| `utils/formatDate.test.ts`                        |   5   | Date formatting · EN locale · UK locale                      |
-| `utils/hashPassword.test.ts`                      |   3   | SHA-256 determinism                                          |
-| `utils/sanitize.test.ts`                          |   5   | Email trim · nickname strip                                  |
+| Method | Path                                    | Auth | Body → response                                                                |
+| ------ | --------------------------------------- | :--: | ------------------------------------------------------------------------------ |
+| GET    | `/articles`                             |  —   | `Accept-Language: uk\|en` → `Article[]` (without `content`)                    |
+| GET    | `/articles/:id`                         |  —   | → `Article` (with `content`); 404 if unknown                                   |
+| POST   | `/auth/register`                        |  —   | `{email, password, nickname?}` → `{success, token, user}`                      |
+| POST   | `/auth/login`                           |  —   | `{email, password}` → `{success, token, user}`                                 |
+| GET    | `/auth/me`                              |  ✅  | → `user`                                                                       |
+| POST   | `/auth/forgot-password`                 |  —   | `{email}` → `{success, email, sent, devCode?}` (identical for unknown email)   |
+| POST   | `/auth/reset-password`                  |  —   | `{email, code, password}` → `{success, token, user}`                           |
+| PUT    | `/users/me`                             |  ✅  | `{nickname?, password?, currentPassword?, fullName?, avatarImageId?}` → `user` |
+| GET    | `/users/me/saved`                       |  ✅  | → `Article[]`                                                                  |
+| PUT    | `/users/me/saved/:id`                   |  ✅  | idempotent save → 204                                                          |
+| DELETE | `/users/me/saved/:id`                   |  ✅  | idempotent remove → 204                                                        |
+| GET    | `{backend}/oauth2/authorization/google` |  —   | starts Google sign-in; the backend redirects to `/oauth-callback#token=<jwt>`  |
+
+### Journalist and admin endpoints
+
+| Method | Path                       | Role       | Purpose                                                                        |
+| ------ | -------------------------- | ---------- | ------------------------------------------------------------------------------ |
+| POST   | `/images`                  | JOURNALIST | multipart `file` + `kind=article\|avatar` → `{id, url}`                        |
+| GET    | `/journalist/articles`     | JOURNALIST | own news: `{id, title, category, publishedAt, views}[]`                        |
+| GET    | `/journalist/articles/:id` | JOURNALIST | own article for the editor (404 for someone else's)                            |
+| POST   | `/journalist/articles`     | JOURNALIST | `{title, category, excerpt, content, imageId?, imageCredit?, rightsConfirmed}` |
+| PUT    | `/journalist/articles/:id` | JOURNALIST | same body; own articles only                                                   |
+| DELETE | `/journalist/articles/:id` | JOURNALIST | own articles only                                                              |
+| GET    | `/admin/users?query=`      | ADMIN      | users with role and status                                                     |
+| PATCH  | `/admin/users/:id`         | ADMIN      | `{role?, enabled?}`; not on yourself, never the last admin                     |
+| GET    | `/admin/stats/journalists` | ADMIN      | per journalist: news count, views, last publication, headlines                 |
+| GET    | `/admin/articles`          | ADMIN      | every news item for moderation                                                 |
+| DELETE | `/admin/articles/:id`      | ADMIN      | take a news item down                                                          |
+
+### Conventions
+
+- **Roles:** `USER` reads and saves news · `JOURNALIST` writes their own · `ADMIN` manages users, sees
+  statistics and removes news that break the rules (an admin does not write news). Registration always creates
+  a `USER`; an admin grants `JOURNALIST`. The user object carries `role`, `fullName` and `avatar`; an article
+  carries `author`, `authorAvatar`, `imageCredit`, `publishedAt` (ISO time) and `views`.
+- **Errors** are RFC 9457 problems with a machine-readable `code` (`email_taken`, `invalid_credentials`,
+  `invalid_code`, `wrong_password`, `weak_password`, `rate_limit` + `retryAfterMinutes`, `account_disabled`,
+  `cannot_modify_self`, `last_admin`, `article_not_found`, `rights_required`, `image_type`, `image_size`, …).
+  `services/apiError.ts` maps them to the codes that `resolveAuthError` translates.
+- **Token handling:** the Bearer token is attached only to `/users/*`, `/auth/me`, `/journalist/*`, `/images` and
+  `/admin/*`; public routes never receive it. A `401` on a request that carried a token signs the user out, so
+  the backend must answer a wrong current password with `400`, not `401`.
+- **Password rules** (backend-enforced, mirrored in `utils/validation.ts`): 8–72 characters, Latin letters,
+  digits and symbols without spaces, at least one uppercase letter, one lowercase letter and one digit.
+- **Google accounts:** the user object carries `hasPassword`. A Google-only account (`hasPassword: false`) sees a
+  "Create a password" banner and is not asked for a current password. If the same email was registered with a
+  password earlier, the backend removes it on the first Google sign-in, so the banner appears for that user too.
+- **Imported news:** `sourceName` / `sourceUrl` (http/https only, validated) turn the card into a short summary
+  with a "Read the full article at the source" link (`rel="noopener noreferrer"`).
+- **Exports:** the journalist statistics can be downloaded as CSV (`;`-separated, UTF-8 with BOM so Excel keeps
+  Cyrillic intact; cells starting with `= + - @` are neutralised against formula injection) or as `.xlsx`.
+
+---
+
+## Roles and pages
+
+| Page            | Route                  | Access     | Description                                                               |
+| --------------- | ---------------------- | ---------- | ------------------------------------------------------------------------- |
+| Home            | `/`                    | everyone   | Article grid, search, category filter, sorting                            |
+| Search          | `/search`              | everyone   | Text and date-range search with a non-blocking transition                 |
+| Article         | `/news/:id`            | everyone   | Full article; saving requires sign-in                                     |
+| Sign in         | `/login`               | everyone   | Email + password, Google, pending-save handling                           |
+| Register        | `/register`            | everyone   | Strength meter and rule checklist                                         |
+| Forgot password | `/forgot-password`     | everyone   | Requests a 6-digit code                                                   |
+| Reset password  | `/reset-password`      | everyone   | Code + new password                                                       |
+| Google callback | `/oauth-callback`      | everyone   | Reads the token from the URL fragment and removes it from the address bar |
+| Profile         | `/profile`             | signed in  | Saved news, profile editing, own news (journalist)                        |
+| New article     | `/journalist/new`      | JOURNALIST | Editor with picture and rights confirmation                               |
+| Edit article    | `/journalist/edit/:id` | JOURNALIST | Same editor for an own article                                            |
+| Admin           | `/admin`               | ADMIN      | Tabs: users · journalist statistics · news moderation (`?tab=`)           |
+| Any other URL   | `*`                    | everyone   | Falls back to the home page                                               |
+
+The navigation bar shows Home, Search and Profile for everyone, plus "Write" for journalists and "Admin" for
+administrators. Login and Register are reached from the form footers.
+
+---
+
+## Images: upload, crop, resize
+
+Journalists upload an article picture (16:9) and a profile photo (round). The flow is the same for both:
+
+1. **Choose a file.** Only JPEG, PNG and WebP up to 8 MB are accepted (`utils/prepareImage.ts`).
+2. **Choose what is visible.** A dialog (`components/ImageCropper`) shows the whole picture with everything
+   outside the frame dimmed and a rule-of-thirds grid inside it. Drag the picture (or use the arrow keys),
+   zoom with the slider or the mouse wheel. What is inside the frame is exactly what is saved. The dialog
+   opens only when a new file is chosen, and Escape cancels it.
+3. **Resize and encode.** The chosen part is cut out on a canvas and saved as JPEG: 1280 px wide for articles,
+   256 × 256 px for avatars; transparent PNGs get a white background.
+4. **Upload.** The file goes to `POST /images` (the mock backend stores a `data:` URL instead). The server
+   validates the file again — client checks are convenience, not the security boundary.
+
+The crop geometry lives in `components/ImageCropper/cropMath.ts` as pure functions with their own tests.
+Browsers without canvas support fall back to uploading the original file.
 
 ---
 
 ## Architecture
 
-### Design principles
-
-| Principle                 | Where                                                                                                |
-| ------------------------- | ---------------------------------------------------------------------------------------------------- |
-| **Single Responsibility** | Every file does one thing: `useSaveArticle` saves, `useSearch` filters, `CardImage` renders an image |
-| **Open/Closed**           | `NewsService` interface → swap mock ↔ real API without touching hooks                                |
-| **Liskov Substitution**   | `mockNewsService` and `apiNewsService` are interchangeable `NewsService` implementations             |
-| **Interface Segregation** | `AuthContextValue` exposes only what consumers need; storage reads only what `storage.ts` exposes    |
-| **Dependency Inversion**  | Hooks depend on service interfaces; mock injected via `config.USE_MOCK`                              |
-| **DRY**                   | Shared form primitives (`FormInput`, `PasswordInput`); single `useValidation` hook                   |
-| **Atomic design**         | `Badge`, `Spinner`, `VisuallyHidden` are pure presentational atoms with no logic                     |
-
-### React 19 features
-
-| Feature           | File                              | Why                                                          |
-| ----------------- | --------------------------------- | ------------------------------------------------------------ |
-| `useOptimistic`   | `useSaveArticle.ts`               | Instant save feedback — wrapped in `startTransition` per R19 |
-| `useTransition`   | `useSearch.ts`                    | Non-urgent filtering keeps input responsive                  |
-| `lazy + Suspense` | `App.tsx`                         | Per-route code splitting — initial bundle ≈ 60 kB            |
-| `StrictMode`      | `main.tsx`                        | Detects side-effects and deprecated patterns in development  |
-| `ErrorBoundary`   | `App.tsx`                         | Resets on every navigation via `resetKey`                    |
-| `AbortController` | `useNews.ts` · `useNewsDetail.ts` | Cancels stale requests on unmount, locale change             |
-
-### Code-split bundle
-
 ```
-vendor-react    ~140 kB  (react, react-dom, react-router)  — cached for months
-vendor-utils     ~95 kB  (axios, zod)                      — cached for months
-vendor-ui       ~215 kB  (lucide-react)                    — cached for months
-vendor-crypto    ~48 kB  (bcrypt-ts)                       — cached for months
-index            ~28 kB  (app shell, Header, AuthProvider)  — changes on deploy
-HomePage          ~3 kB  (loaded only on /)
-SearchPage        ~2 kB  (loaded only on /search)
-… (one chunk per page)
+UI (pages, components, forms)
+   │  uses
+   ▼
+hooks/   — state and behaviour: useLoginForm, useSearch, useArticleEditor, …
+   │  call
+   ▼
+services/ — one interface per domain; each has a mock and a real (Axios) implementation
+   │  validated by
+   ▼
+schemas/  — Zod schemas; the single source of truth for runtime checks and types
 ```
 
-First load downloads only `vendor-react` + `index` + the current page chunk.
-Subsequent navigations are instant (already cached).
+| Principle             | Where                                                                                               |
+| --------------------- | --------------------------------------------------------------------------------------------------- |
+| Single responsibility | One concern per file: `useSaveArticle` saves, `useSearch` filters, `CardImage` renders an image     |
+| Open / closed         | Services are interfaces; the mock and the API are swapped by `config.USE_MOCK`, hooks do not change |
+| Dependency inversion  | Hooks depend on service interfaces, never on Axios or `localStorage` directly                       |
+| DRY                   | Shared form primitives (`FormInput`, `PasswordInput`), one `useValidation`, one `api` client        |
+
+**React 19 features in use:** `useOptimistic` (instant save feedback), `useTransition` (non-blocking search),
+`lazy` + `Suspense` (one chunk per route), an `ErrorBoundary` that resets on every navigation, `AbortController`
+in data hooks (stale requests are cancelled on unmount and language change), `StrictMode` in development.
+
+**Code splitting** (`vite.config.ts`): `vendor-react`, `vendor-utils` (axios, zod), `vendor-ui` (lucide),
+`vendor-crypto` (bcrypt-ts), the app shell, and one lazy chunk per page. The Excel library is imported only
+when the export button is used.
+
+**Pending save.** If an unauthenticated user presses "Save", the article is stored in `sessionStorage`
+(`bp_pending_save`), the user is sent to `/login`, and after a successful sign-in or registration
+`AuthProvider` validates and saves it automatically.
 
 ---
 
-## i18n — UA / EN
+## Internationalisation
 
-```
-src/i18n/
-├── translations.ts      ← EN + UK dictionaries — single source of truth
-├── LocaleContext.tsx    ← LocaleProvider + useLocale() hook
-├── LocaleContext.test.tsx
-└── translations.test.ts
-```
-
-### Usage
+All user-visible text comes from `src/i18n/translations.ts`; there are no hard-coded UI strings.
 
 ```tsx
-// Wrap once in App.tsx (already done)
-<LocaleProvider>…</LocaleProvider>
-
-// Use anywhere in the tree
-const { t, locale, setLocale } = useLocale();
-<h1>{t.home.heading}</h1>
-<button onClick={() => setLocale('en')}>EN</button>
+const {t, locale, setLocale} = useLocale();
+<h1>{t.home.heading}</h1>;
+<button onClick={() => setLocale("en")}>EN</button>;
 ```
 
-### What is localised
-
-Every user-visible string in the application uses `t.*` — there are no hardcoded
-UI strings outside `translations.ts`. This includes:
-
-| Area                               | Translation keys                                                                  |
-| ---------------------------------- | --------------------------------------------------------------------------------- |
-| Navigation links                   | `t.nav.*`                                                                         |
-| Home page headings + empty         | `t.home.*`                                                                        |
-| Search input, stats row            | `t.search.*`                                                                      |
-| News card save/remove buttons      | `t.card.*`                                                                        |
-| Article detail save / errors       | `t.detail.*` (incl. `notFound`, `loadError`)                                      |
-| Profile headings, toast messages   | `t.profile.*`                                                                     |
-| Edit profile form                  | `t.editProfile.*`                                                                 |
-| Login / register forms             | `t.login.*` · `t.register.*`                                                      |
-| Forgot / reset password            | `t.forgotPassword.*` · `t.resetPassword.*`                                        |
-| Password strength + rules          | `t.passwordStrength.*` · `t.validation.rules.*`                                   |
-| Shared form labels                 | `t.form.*`                                                                        |
-| Validation error messages          | `t.validation.*`                                                                  |
-| **Auth service error messages**    | `t.auth.*` — `user_not_found`, `wrong_password`, `email_taken`, `rate_limit` etc. |
-| Footer, layout                     | `t.layout.*`                                                                      |
-| **Article content and categories** | `MOCK_NEWS_BY_LOCALE[locale]` · `CATEGORIES_BY_LOCALE[locale]`                    |
-| **Header date**                    | `formatDate(today, locale)` — `en-US` / `uk-UA`                                   |
-| **Card & detail page dates**       | `formatDate(article.date, locale)`                                                |
-
-### Key guarantees
-
-- `uk: typeof en` — a missing translation key is a **compile-time error**.
-- Locale is persisted in `localStorage` (`bp_locale`).
-- Validation functions return keys (`'invalidEmail'`), not strings.
-  `useValidation` resolves them via `t.validation[key]` — errors always appear in the active language.
-- Switching UA ↔ EN **reloads the news list**, resets the active category to the
-  locale-specific "All" sentinel, and re-formats all dates — no page reload required.
-
-### Auth error codes
-
-`authService` and `rateLimiter` never return hardcoded strings. They return **error codes**:
-
-```
-'user_not_found'  'wrong_password'  'email_taken'  'account_not_found'
-'code_not_found'  'invalid_code'    'code_expired'  'invalid_input'
-'rate_limit:N'   ← structured code with dynamic minutes value
-```
-
-The utility `src/utils/resolveAuthError.ts` decodes a code → active-locale string:
-
-```ts
-import {resolveAuthError} from "../utils/resolveAuthError";
-
-// Inside a form hook that has useLocale():
-const {t} = useLocale();
-const msg = resolveAuthError(result.message, t);
-// result.message = 'wrong_password' → msg = 'Невірний пароль!' (uk) / 'Incorrect password!' (en)
-// result.message = 'rate_limit:5'  → msg = 'Забагато спроб. Спробуйте через 5 хв.' (uk)
-```
-
-Hooks that call `resolveAuthError`: `useLoginForm`, `useRegisterForm`,
-`useForgotPasswordForm`, `useResetPasswordForm`, `useUpdateUser`.
-
-The password strength widget shows a bar **and** an individual requirement list
-that turns green (✓) as each rule is met:
-
-```
-✓  Minimum 6 characters          (t.validation.rules.minLength)
-✗  Latin characters only          (t.validation.rules.latinOnly)
-✗  At least one uppercase letter  (t.validation.rules.upperCase)
-✗  At least one digit             (t.validation.rules.digit)
-```
-
-All four labels are translated and switch language instantly with the rest of the UI.
+- The `uk` dictionary is typed as `typeof en`, so a missing key is a **compile-time error**; a test also
+  checks key parity and non-empty values.
+- The locale is persisted in `localStorage` (`bp_locale`).
+- Validators return **keys** (`"invalidEmail"`), and `useValidation` resolves them in the active language.
+- Services return **error codes** (`wrong_password`, `rate_limit:5`, …) and `utils/resolveAuthError.ts`
+  turns them into localised messages.
+- News content exists in both languages (16 demo articles, 8 categories plus "All" in each language). The news list is requested
+  with the active locale (`Accept-Language` on the real API), re-fetched when the language changes, and the
+  active category resets to the language-specific "All" so a stale category never filters the new list.
+- Dates are formatted with cached `Intl.DateTimeFormat` instances per locale (`uk-UA` / `en-US`).
 
 ---
 
-## Bilingual News Data
+## Runtime validation (Zod)
 
-All 16 mock articles and all 9 category labels exist in both languages.
-
-```
-src/mock/newsData.ts
-
-MOCK_NEWS_BY_LOCALE   = { uk: Article[16], en: Article[16] }
-CATEGORIES_BY_LOCALE  = { uk: ['Всі','Місто',…], en: ['All','City',…] }
-```
-
-### How it flows
-
-```
-useLocale()  →  locale ('uk' | 'en')
-     │
-     ▼
-useNews(locale)
-     │  passes locale to
-     ▼
-newsService.getAll(signal, locale)
-     │  mock: returns MOCK_NEWS_BY_LOCALE[locale]
-     │  real: sends Accept-Language: locale header
-     ▼
-ArticlesArraySchema.parse(data)   ← Zod validates every article
-     ▼
-articles[]  →  HomePage / SearchPage
-```
-
-`useNewsDetail` follows the same pattern — switching language on a detail page
-reloads the article in the active language.
-
-The active category is **automatically reset** to the locale-specific "All" sentinel
-(`'Всі'` / `'All'`) whenever the language is switched, preventing a stale Ukrainian
-category name filtering an English article list.
-
-### Pending save after redirect
-
-When an unauthenticated user clicks **Save** on a card or detail page:
-
-1. The article is serialised to `sessionStorage` under key `bp_pending_save`.
-2. The user is redirected to `/login`.
-3. After successful login **or** registration, `AuthProvider` calls
-   `popPendingArticle()` which reads, Zod-validates, and removes the stored
-   article, then saves it automatically.
-
----
-
-## Zod Runtime Validation
-
-Every piece of external data is validated before it enters application state.
+Every piece of external data (API responses, `localStorage`, `sessionStorage`) is validated before it enters
+application state.
 
 ```
 src/schemas/
-├── article.schema.ts   → ArticleSchema, ArticlesArraySchema, PendingArticleStorageSchema
-├── auth.schema.ts      → AuthResultSchema, ResetRecordSchema
-├── storage.schema.ts   → SavedArticlesStorageSchema
-├── user.schema.ts      → UserSchema, StoredUserSchema (z.strictObject)
-└── index.ts            → barrel export
+├── article.schema.ts    Article, ArticlesArray, pending-save payload, sort order
+├── auth.schema.ts       Auth result, reset record
+├── cabinet.schema.ts    Journalist / admin payloads (own news, users, statistics)
+├── user.schema.ts       User, Role, stored user (strict object)
+├── storage.schema.ts    Saved-articles storage
+└── index.ts             Barrel export
 ```
 
-All TypeScript types are derived via `z.infer` — the schema is the single source
-of truth. Changing a schema updates both runtime validation and static types.
+TypeScript types are derived with `z.infer`, so changing a schema updates runtime checks and static types
+together. Zod 4 detects whether `eval` is allowed and falls back automatically, so the CSP needs no
+`'unsafe-eval'`.
 
 ---
 
 ## Security
 
-### Threat model and mitigations
+The frontend is defence in depth; **the backend must independently validate every input and enforce rate
+limits**.
 
-| Attack                             | Mitigation                                                                                                                                                                                                            | File                                                   |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| **XSS (reflected/stored)**         | CSP `script-src 'self' 'unsafe-inline' 'unsafe-eval'`. Zod strips unexpected fields. `sanitize.ts` strips HTML before storage.                                                                                        | `index.html`, `sanitize.ts`                            |
-| **XSS via `javascript:` URIs**     | `inputGuard.ts` rejects dangerous patterns before they reach the API.                                                                                                                                                 | `security/inputGuard.ts`                               |
-| **CSRF**                           | Double-Submit Cookie: `getCsrfToken()` stores a 32-byte random token in `sessionStorage`; Axios interceptor attaches `X-CSRF-Token` on every non-safe request.                                                        | `security/csrf.ts`, `services/api.ts`                  |
-| **Brute-force login**              | `rateLimiter.ts` blocks after 5 failed attempts for 15 min. Returns structured code `rate_limit:N`; form hooks translate it via `resolveAuthError`.                                                                   | `security/rateLimiter.ts`                              |
-| **Session hijacking**              | `sessionGuard.ts` invalidates sessions older than 24 hours.                                                                                                                                                           | `security/sessionGuard.ts`                             |
-| **Password leaking**               | `StoredUserSchema` uses `z.strictObject` — any object with extra keys is rejected before entering the `User` type.                                                                                                    | `schemas/user.schema.ts`                               |
-| **Plaintext passwords**            | Client-side SHA-256 pre-hash + bcrypt (10 rounds) via `bcrypt-ts`.                                                                                                                                                    | `utils/hashPassword.ts`, `services/authService.ts`     |
-| **Information leakage via errors** | `authService` returns error codes (`'user_not_found'`, `'wrong_password'` …), not hardcoded strings. UI translation via `resolveAuthError(code, t)` in form hooks.                                                    | `services/authService.ts`, `utils/resolveAuthError.ts` |
-| **Clickjacking**                   | `frame-ancestors 'none'` must be delivered as an **HTTP response header** (the CSP spec ignores it inside `<meta>`). Set `X-Frame-Options: DENY` and `Content-Security-Policy: frame-ancestors 'none'` on the server. | `index.html` (comment)                                 |
-| **MIME-sniffing**                  | `X-Content-Type-Options: nosniff` meta header.                                                                                                                                                                        | `index.html`                                           |
-| **Information leakage**            | `logger.ts` suppresses all output in `import.meta.env.PROD`.                                                                                                                                                          | `utils/logger.ts`                                      |
-| **Large-payload DoS**              | `inputGuard.ts` rejects payloads > 4 096 bytes.                                                                                                                                                                       | `security/inputGuard.ts`                               |
-| **SQL injection (probe)**          | `inputGuard.ts` rejects `UNION SELECT`, `DROP TABLE`, `OR 1=1` patterns.                                                                                                                                              | `security/inputGuard.ts`                               |
-| **Stale CSRF tokens**              | `clearCsrfToken()` is called on logout, forcing a new token on next session.                                                                                                                                          | `security/csrf.ts`                                     |
-| **Referrer leakage**               | `Referrer-Policy: strict-origin-when-cross-origin`.                                                                                                                                                                   | `index.html`                                           |
-| **Permissions**                    | Camera, mic, geolocation, and payment APIs blocked via Permissions-Policy.                                                                                                                                            | `index.html`                                           |
+| Threat                         | Mitigation                                                                                                                                                                            | Where                                               |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| XSS                            | CSP `script-src 'self' 'unsafe-inline'` (inline is needed only for the SPA redirect), React escaping, `sanitize.ts` strips HTML, Zod drops unknown fields                             | `index.html`, `utils/sanitize.ts`                   |
+| Dangerous input                | `inputGuard.ts` rejects script/URI patterns, SQL probes and payloads over 4 096 bytes before they reach the API                                                                       | `security/inputGuard.ts`                            |
+| CSRF                           | Not applicable: no cookies. The JWT travels in the `Authorization` header, which a foreign site cannot attach                                                                         | `services/api.ts`                                   |
+| Brute-force sign-in            | `rateLimiter.ts` blocks after 5 failed attempts for 15 minutes and returns the code `rate_limit:N`; the backend limits too                                                            | `security/rateLimiter.ts`                           |
+| Session handling               | A `401` on a request that carried the token clears credentials and signs the user out; `sessionGuard.ts` binds the stored session to a per-tab key and syncs sign-out across tabs     | `services/api.ts`, `security/sessionGuard.ts`       |
+| Token in the URL               | The Google token arrives in the URL fragment and is removed from the address bar immediately                                                                                          | `pages/OAuthCallbackPage`                           |
+| Password leakage               | Real API: plain password over HTTPS, hashed on the server. Mock mode: `bcrypt(sha256(password))` in `localStorage` (demo only). `z.strictObject` rejects stored users with extra keys | `services/authService.ts`, `schemas/user.schema.ts` |
+| Demo credentials in production | `VITE_MOCK_*` values are blanked from builds that use the real backend                                                                                                                | `vite.config.ts`                                    |
+| Information leakage            | Services return error codes, not internals; `logger.ts` is silent in production                                                                                                       | `utils/resolveAuthError.ts`, `utils/logger.ts`      |
+| Malicious uploads              | Type and size are checked, the picture is re-encoded to JPEG on a canvas; the server validates again                                                                                  | `utils/prepareImage.ts`                             |
+| Spreadsheet formula injection  | CSV cells starting with `= + - @` are neutralised                                                                                                                                     | `utils/exportTable.ts`                              |
+| Unsafe links                   | Source URLs are validated as http/https and open with `noopener noreferrer`                                                                                                           | `pages/NewsDetailPage/SourceLink.tsx`               |
+| Other browser features         | `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` blocks camera, microphone, geolocation, payment                           | `index.html`                                        |
 
-#### Note on `'unsafe-eval'`
-
-Zod 3 uses `Function()` internally for regex compilation, which is blocked by
-strict CSP. `'unsafe-eval'` is added to `script-src` as a temporary measure.
-Remove it once Zod ships a CSP-safe build or the project upgrades to Zod 4.
-
-> **Important:** Client-side mitigations are defence-in-depth only. The backend
-> **must** independently validate all inputs, enforce rate limits, and verify CSRF
-> headers — never rely solely on the frontend.
+**Clickjacking:** `frame-ancestors` is ignored inside a `<meta>` CSP, so deliver `X-Frame-Options: DENY` and
+`Content-Security-Policy: frame-ancestors 'none'` as HTTP headers on the server. (GitHub Pages cannot set
+headers.)
 
 ---
 
-## Performance & Optimisation
+## Performance and accessibility
 
-### Bundle
+**Performance**
 
-- **Code splitting** via `React.lazy` — one chunk per page, downloaded on demand.
-- **Manual Rollup chunks** separate stable vendor libraries so they cache independently.
-- **Tree-shaking** — Lucide icons are imported individually, never as a barrel.
+- Per-route code splitting and stable vendor chunks that cache independently.
+- Lucide icons are imported individually (tree-shaken).
+- Card images use `loading="lazy"` and `decoding="async"`; the first card is eager for LCP; `aspect-ratio`
+  prevents layout shift; broken images fall back to a placeholder.
+- `useTransition` keeps search input responsive; `useMemo` avoids needless re-filtering; the admin user search is debounced.
+- Large pictures are shrunk on the client before upload.
+- `preconnect` for Google Fonts; `AbortController` cancels in-flight requests.
 
-### Images
+**Accessibility**
 
-- `loading="lazy"` + `decoding="async"` on every `<CardImage>` — browser-native.
-- `aspect-ratio: 16/9` on the detail hero image prevents Cumulative Layout Shift.
-- First-card `priority` prop enables `loading="eager"` for the LCP element.
-- Broken images fall back to a placeholder automatically.
-
-### Rendering
-
-- `useTransition` in `useSearch` makes filtering non-blocking — input stays responsive.
-- `useOptimistic` in `useSaveArticle` removes perceived latency; the optimistic update
-  is wrapped in `startTransition` to satisfy React 19's transition requirement.
-- `useMemo` in `useSearch` avoids re-filtering on unrelated re-renders.
-- `Intl.DateTimeFormat` instances are **cached per locale** in `formatDate.ts` — a
-  new formatter is never created unnecessarily.
-
-### Network
-
-- `<link rel="preconnect">` for Google Fonts eliminates 2–3 extra RTTs.
-- `<link rel="dns-prefetch">` for API + image origins.
-- Axios timeout of 10 s prevents hanging connections.
-- `AbortController` cancels in-flight requests when the user navigates away or
-  switches language.
-
-### Accessibility / UX
-
-- `@media (prefers-reduced-motion)` disables all animations globally.
-- WCAG 2.5.5 touch targets: every interactive element has `min-height/width: 44px`.
-- `safe-area-inset-*` padding for notched devices (iPhone X+).
-- `-webkit-text-size-adjust: 100%` prevents iOS text resizing on orientation change.
-- `:focus-visible` ring with `outline-offset` for keyboard users.
-- Eye-icon toggle on password fields uses `aria-pressed` + `aria-label` from `t.form.showPassword / hidePassword`.
-- OTP code input on Reset Password page has `autoComplete="one-time-code"` for SMS autofill.
+- `prefers-reduced-motion` disables animations globally.
+- Interactive elements meet the 44 px touch-target guideline; `safe-area-inset-*` padding for notched devices.
+- Visible `:focus-visible` rings; the password toggle exposes `aria-pressed` and a localised `aria-label`.
+- Forms use `aria-invalid`, `aria-describedby` and `role="alert"` for errors; the reset-code field has
+  `autocomplete="one-time-code"`.
+- The picture cropper is a labelled dialog that can be operated with the keyboard (arrow keys, Escape).
 
 ---
 
-## CSS Architecture
+## Testing
 
-Two complementary layers, zero conflicts:
+**55 test files · 571 tests** — run with `npm test`.
 
-### 1. Global utility classes — `src/styles/global.css`
+| Area                                | What is covered                                                                                                           |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `schemas`                           | Valid, invalid and edge cases for every Zod schema                                                                        |
+| `utils`                             | Validation rules and strength levels, sanitising, date formatting, image preparation, CSV/Excel export, hashing, initials |
+| `security`                          | Input guard (XSS, SQL probes, size), rate limiter (lockout, timing), session guard                                        |
+| `services`                          | Axios client (Bearer only on protected routes, `Accept-Language`, 401 → sign-out), error mapping, real-API auth flows     |
+| `hooks`                             | Login, register, profile, search, sort, save/unsave, auth sync, Google login                                              |
+| `forms`                             | Login, register, profile forms, password field, strength hint, text field                                                 |
+| `components`                        | News card, toast, sort control, error boundary, spinner, author badge, image picker, crop geometry                        |
+| `pages`                             | Home helpers, category filter, article page, source link, profile, own-news table, admin, editor, OAuth callback          |
+| `router`                            | Role guards                                                                                                               |
+| `i18n`, `mock`, `context`, `config` | Locale provider, EN/UK key parity, mock backend and demo-account rules, local-user reader, configuration                  |
 
-Imported once in `main.tsx`. Covers truly shared cross-component styles:
-
-- Design tokens (`--color-*`, `--font-*`, `--space-*`, `--shadow-*`)
-- CSS reset + base typography
-- `.btn` variants (primary, ghost, full, saved)
-- `.auth-page` / `.auth-card` shell (all 4 auth pages)
-- `.form-input__*` (labels, fields, errors — shared by all forms)
-- `.detail-article__*` (article detail layout)
-- `@keyframes` animations
-- `@media (prefers-reduced-motion)` global override
-- Responsive breakpoints at 480 px and 600 px
-
-### 2. CSS Modules — `*.module.css`
-
-Component-scoped, hashed at build time.
-**Never assert on hashed class names in tests** — use `aria-*`, `data-testid`,
-or text content instead.
+Conventions: components are tested through roles, labels and text (never hashed CSS-module class names);
+shared render helpers live in `src/tests/testHelpers.tsx`.
 
 ---
 
-## Project File Tree
+## Code quality
+
+| Command                | Purpose                                                  |
+| ---------------------- | -------------------------------------------------------- |
+| `npm run typecheck`    | Strict TypeScript, no emit                               |
+| `npm run lint`         | ESLint (`typescript-eslint`, React Hooks, React Refresh) |
+| `npm run format`       | Prettier, writes changes                                 |
+| `npm run format:check` | Prettier, check only                                     |
+| `npm test`             | Vitest, all tests once                                   |
+
+Prettier is configured in [`.prettierrc`](./.prettierrc): indentation with tabs, no spaces inside object
+braces (`{a, b}`) and the closing `>` of a multi-line JSX tag on the last attribute line. Everything else uses
+Prettier defaults. `.prettierignore` excludes `dist`, `coverage`, `package-lock.json` and local `.env` files.
+
+Run all checks before pushing:
+
+```bash
+npm run typecheck && npm run lint && npm run format:check && npm test
+```
+
+---
+
+## Project structure
+
+### Folder map
+
+| Folder            | Responsibility                                                                                |
+| ----------------- | --------------------------------------------------------------------------------------------- |
+| `src/components/` | Reusable UI: header, news card, toast, sort control, image picker and cropper, `ui/` atoms    |
+| `src/forms/`      | Login, register, profile and password-reset forms, plus `shared/` inputs and buttons          |
+| `src/pages/`      | One folder per route: home, search, article, profile, editor, admin, password pages, callback |
+| `src/hooks/`      | Behaviour: form logic, news loading, search, sort, saving, auth sync                          |
+| `src/services/`   | Data access: one interface per domain with a mock and a real (Axios) implementation           |
+| `src/schemas/`    | Zod schemas, the single source of truth for runtime checks and types                          |
+| `src/context/`    | Auth provider, auth context, readers for stored user and saved articles                       |
+| `src/security/`   | Input guard, rate limiter, session guard                                                      |
+| `src/i18n/`       | EN and UK dictionaries, locale provider                                                       |
+| `src/mock/`       | Mock backend: users, news store, bilingual demo news, delay                                   |
+| `src/router/`     | `PrivateRoute` and `RoleRoute` guards                                                         |
+| `src/utils/`      | Validation, sanitising, dates, image preparation, exports, logger, error resolver             |
+| `src/styles/`     | `global.css`: design tokens, reset, buttons, shared layouts                                   |
+| `src/tests/`      | Vitest setup and shared render helpers                                                        |
+
+### Full tree
+
+Test files (`*.test.ts` / `*.test.tsx`) and CSS Modules (`*.module.css`) sit next to the code they belong to.
+`node_modules/`, `dist/` and `coverage/` are generated and not shown.
 
 ```
 Bugle-Planet/
-│
 ├── public/
-│   ├── 404.html                                     # GitHub Pages SPA fallback
-│   ├── favicon.svg
-│   └── spa-404-handler.ts                           # Compiled browser redirect script
+│   └── favicon.svg                                               # Site icon (404.html is generated at build time)
+│
 ├── src/
 │   ├── components/
 │   │   ├── ArticleLayout/
 │   │   │   ├── ArticleLayout.module.css
-│   │   │   └── ArticleLayout.tsx                    # Back-button page wrapper
+│   │   │   └── ArticleLayout.tsx                                 # Back-button wrapper for article-like pages
 │   │   │
 │   │   ├── AuthLayout/
 │   │   │   ├── AuthLayout.module.css
-│   │   │   └── AuthLayout.tsx                       # Centred card wrapper for all auth forms
+│   │   │   └── AuthLayout.tsx                                    # Centred card shell for all auth pages
+│   │   │
+│   │   ├── AuthorBadge/
+│   │   │   ├── AuthorBadge.module.css
+│   │   │   ├── AuthorBadge.test.tsx
+│   │   │   └── AuthorBadge.tsx                                   # Author photo (or initials) + name
 │   │   │
 │   │   ├── ErrorBoundary/
 │   │   │   ├── ErrorBoundary.test.tsx
-│   │   │   └── ErrorBoundary.tsx                    # Class-based; resetKey resets on navigation
+│   │   │   └── ErrorBoundary.tsx                                 # Class boundary; resets on every navigation
 │   │   │
 │   │   ├── Header/
 │   │   │   ├── Header.module.css
-│   │   │   ├── Header.tsx                           # Locale-aware date via formatDate(today, locale)
-│   │   │   ├── Logo.tsx
-│   │   │   ├── Navigation.tsx
-│   │   │   └── TopBar.tsx
+│   │   │   ├── Header.tsx                                        # Top bar, logo, language switcher, navigation
+│   │   │   ├── Logo.tsx                                          # Brand logo link
+│   │   │   ├── Navigation.roles.test.tsx
+│   │   │   ├── Navigation.tsx                                    # Home · Search · Profile (+ Write / Admin by role)
+│   │   │   └── TopBar.tsx                                        # Date and city strip above the logo
+│   │   │
+│   │   ├── ImageCropper/
+│   │   │   ├── cropMath.test.ts
+│   │   │   ├── cropMath.ts                                       # Pure crop geometry (pan, zoom, clamp, visible region)
+│   │   │   ├── ImageCropper.module.css
+│   │   │   └── ImageCropper.tsx                                  # Drag / zoom dialog: choose the visible part of a picture
+│   │   │
+│   │   ├── ImagePicker/
+│   │   │   ├── ImagePicker.module.css
+│   │   │   ├── ImagePicker.test.tsx
+│   │   │   └── ImagePicker.tsx                                   # File chooser with preview, opens the cropper
 │   │   │
 │   │   ├── LanguageSwitcher/
-│   │   │   └── LanguageSwitcher.tsx                 # UA / EN toggle; persists to localStorage
+│   │   │   ├── LanguageSwitcher.module.css
+│   │   │   └── LanguageSwitcher.tsx                              # UA / EN toggle, persisted in localStorage
 │   │   │
 │   │   ├── Layout/
-│   │   │   └── Layout.module.css
+│   │   │   └── Layout.module.css                                 # App shell styles (wrapper, main, footer)
 │   │   │
 │   │   ├── NewsCard/
-│   │   │   ├── CardActions.tsx                      # Save/unsave; hover → Trash2; all labels from t.card.*
-│   │   │   ├── CardImage.tsx                        # lazy + async + CLS-safe aspect-ratio
-│   │   │   ├── CardMeta.tsx                         # Badge + date; passes locale to formatDate
-│   │   │   ├── CardTitle.tsx
+│   │   │   ├── CardActions.tsx                                   # Save / unsave button
+│   │   │   ├── CardImage.tsx                                     # Lazy image with CLS-safe aspect ratio and fallback
+│   │   │   ├── CardMeta.tsx                                      # Category badge + localised date
+│   │   │   ├── CardTitle.tsx                                     # Card heading
 │   │   │   ├── NewsCard.module.css
 │   │   │   ├── NewsCard.test.tsx
-│   │   │   └── NewsCard.tsx
+│   │   │   └── NewsCard.tsx                                      # News card composition
 │   │   │
 │   │   ├── SortControl/
 │   │   │   ├── SortControl.module.css
 │   │   │   ├── SortControl.test.tsx
-│   │   │   └── SortControl.tsx
+│   │   │   └── SortControl.tsx                                   # Ascending / descending date sort
 │   │   │
 │   │   ├── Toast/
-│   │   │   ├── Toast.module.css                     # .toast .toastError .icon .closeBtn
+│   │   │   ├── Toast.module.css
 │   │   │   ├── Toast.test.tsx
-│   │   │   └── Toast.tsx                            # variant='success'|'error'; i18n close label
+│   │   │   └── Toast.tsx                                         # Success / error notification
 │   │   │
 │   │   └── ui/
-│   │       ├── Badge.tsx
+│   │       ├── Badge.tsx                                         # Atom: category badge
 │   │       ├── Spinner.test.tsx
-│   │       ├── Spinner.tsx
-│   │       └── VisuallyHidden.tsx
+│   │       └── Spinner.tsx                                       # Atom: accessible loading spinner
 │   │
 │   ├── context/
-│   │   ├── authContext.ts
-│   │   ├── AuthProvider.tsx                         # Calls popPendingArticle() after login/register
-│   │   ├── popPendingArticle.ts                     # Reads bp_pending_save; uses PENDING_SAVE_KEY constant
+│   │   ├── authContext.ts                                        # AuthContext value type and context object
+│   │   ├── AuthProvider.tsx                                      # Session state, saved articles, pending-save handling
+│   │   ├── popPendingArticle.ts                                  # Reads and clears bp_pending_save
 │   │   ├── readLocalUser.test.ts
-│   │   ├── readLocalUser.ts
-│   │   └── readSavedArticles.ts
+│   │   ├── readLocalUser.ts                                      # Reads and Zod-validates bp_user
+│   │   └── readSavedArticles.ts                                  # Reads and Zod-validates saved articles
 │   │
 │   ├── forms/
 │   │   ├── EditProfileForm/
+│   │   │   ├── CurrentPasswordField.tsx                          # Current password (asked only when one exists)
 │   │   │   ├── EditProfileForm.module.css
 │   │   │   ├── EditProfileForm.test.tsx
-│   │   │   ├── EditProfileForm.tsx                  # Title from t.editProfile.title
-│   │   │   ├── NicknameField.tsx
-│   │   │   ├── ProfileFormActions.tsx
-│   │   │   └── ProfilePasswordField.tsx
+│   │   │   ├── EditProfileForm.tsx                               # Profile form: only changed fields are sent
+│   │   │   ├── JournalistFields.tsx                              # Full name and photo (journalists only)
+│   │   │   ├── NicknameField.tsx                                 # Nickname input
+│   │   │   ├── ProfileFormActions.tsx                            # Save / Cancel row
+│   │   │   └── ProfilePasswordField.tsx                          # Optional new password
 │   │   │
 │   │   ├── ForgotPasswordForm/
-│   │   │   ├── CodeSentNotice.tsx
-│   │   │   ├── DevCodeNotice.tsx
+│   │   │   ├── CodeSentNotice.tsx                                # “Code was e-mailed” notice
+│   │   │   ├── DevCodeNotice.tsx                                 # Shows the code on screen (mock / dev)
 │   │   │   ├── ForgotPasswordForm.module.css
-│   │   │   └── ResetCodeDisplay.tsx
+│   │   │   └── ResetCodeDisplay.tsx                              # “Code delivered” screen
 │   │   │
 │   │   ├── LoginForm/
-│   │   │   ├── LoginForm.module.css                 # .footer stacked column; .footerRow; .footerText
+│   │   │   ├── LoginForm.module.css
 │   │   │   ├── LoginForm.test.tsx
-│   │   │   ├── LoginForm.tsx
-│   │   │   ├── LoginFormFooter.tsx                  # 2 separate rows: forgotPasswordText + noAccountText/Link
-│   │   │   └── ResetSuccessBanner.tsx               # Text from t.login.resetSuccessMsg
+│   │   │   ├── LoginForm.tsx                                     # Sign-in form with Google button
+│   │   │   ├── LoginFormFooter.tsx                               # Forgot password / create account links
+│   │   │   └── ResetSuccessBanner.tsx                            # Shown after a successful reset
 │   │   │
 │   │   ├── RegisterForm/
 │   │   │   ├── RegisterForm.test.tsx
-│   │   │   └── RegisterForm.tsx                     # Footer: hasAccountText (p) + hasAccountLink (a)
-│   │   │
-│   │   ├── ResetPasswordForm/
-│   │   │   └── ResetPasswordForm.module.css
+│   │   │   └── RegisterForm.tsx                                  # Registration with strength meter
 │   │   │
 │   │   └── shared/
-│   │       ├── FormError.tsx
+│   │       ├── FormError.tsx                                     # Error banner above a form
 │   │       ├── FormInput.test.tsx
-│   │       ├── FormInput.tsx
-│   │       ├── forms.module.css                     # .eyeBtn flush right; .passwordWrap .input padding-right: 42px
-│   │       ├── GoogleLoginButton.tsx
+│   │       ├── FormInput.tsx                                     # Labelled input with aria-invalid / describedby
+│   │       ├── forms.module.css                                  # Shared form styles
+│   │       ├── GoogleLoginButton.tsx                             # Starts the Google OAuth2 redirect
 │   │       ├── PasswordInput.test.tsx
-│   │       ├── PasswordInput.tsx                    # Eye/EyeOff lucide icons; flush-right via eyeBtn
+│   │       ├── PasswordInput.tsx                                 # Password field with show / hide toggle
 │   │       ├── PasswordStrengthHint.module.css
 │   │       ├── PasswordStrengthHint.test.tsx
-│   │       ├── PasswordStrengthHint.tsx             # Bar + ✓/✗ rule checklist; all labels from t.validation.rules.
-│   │       └── SubmitButton.tsx
+│   │       ├── PasswordStrengthHint.tsx                          # Strength bar and rule checklist
+│   │       └── SubmitButton.tsx                                  # Submit button with pending state
 │   │
 │   ├── hooks/
 │   │   ├── useArticleActions.test.ts
-│   │   ├── useArticleActions.ts
-│   │   ├── useAuth.ts
-│   │   ├── useAuthSync.ts
+│   │   ├── useArticleActions.ts                                  # Save / unsave actions used by AuthProvider
+│   │   ├── useArticleEditor.ts                                   # State and rules of the news editor
+│   │   ├── useAsyncData.ts                                       # Generic loader: abort, reload, error state
+│   │   ├── useAuth.ts                                            # Access to the auth context
+│   │   ├── useAuthSync.test.tsx
+│   │   ├── useAuthSync.ts                                        # Keeps state, storage and other tabs in sync
+│   │   ├── useDebounce.ts                                        # Debounced value
 │   │   ├── useEditProfileForm.test.tsx
-│   │   ├── useEditProfileForm.ts
-│   │   ├── useForgotPasswordForm.ts
-│   │   ├── useLogin.ts
+│   │   ├── useEditProfileForm.ts                                 # Edit-profile form logic
+│   │   ├── useForgotPasswordForm.ts                              # Forgot-password form logic
+│   │   ├── useLogin.ts                                           # Login with rate limiting
+│   │   ├── useLoginForm.google.test.tsx
 │   │   ├── useLoginForm.test.tsx
-│   │   ├── useLoginForm.ts                          # resolveAuthError translates server error codes
-│   │   ├── useNews.ts                               # Re-fetches on locale change; passes locale to service
-│   │   ├── useNewsDetail.ts                         # Passes locale to getById; redirects unauth saves; t.detail.*
-│   │   ├── useProfilePage.ts
-│   │   ├── useRegister.ts
+│   │   ├── useLoginForm.ts                                       # Login form logic, Google redirect
+│   │   ├── useNews.ts                                            # Article list, re-fetched on language change
+│   │   ├── useNewsDetail.ts                                      # Single article by route id
+│   │   ├── useProfilePage.ts                                     # Profile saving and toast
+│   │   ├── useRegister.ts                                        # Registration with session creation
 │   │   ├── useRegisterForm.test.tsx
-│   │   ├── useRegisterForm.ts                       # resolveAuthError translates server error codes
-│   │   ├── useResetPasswordForm.ts                  # resolveAuthError translates server error codes
-│   │   ├── useSaveArticle.ts                        # PENDING_SAVE_KEY constant; startTransition wrapper
+│   │   ├── useRegisterForm.ts                                    # Register form logic
+│   │   ├── useResetPasswordForm.ts                               # Reset-password form logic
+│   │   ├── useSaveArticle.ts                                     # Optimistic save toggle (useOptimistic)
 │   │   ├── useSearch.test.ts
-│   │   ├── useSearch.ts
+│   │   ├── useSearch.ts                                          # Text + date filter (useTransition)
 │   │   ├── useSort.test.ts
-│   │   ├── useSort.ts
-│   │   ├── useUpdateUser.ts                         # resolveAuthError translates server error codes
+│   │   ├── useSort.ts                                            # Generic sorting
+│   │   ├── useTokenLogin.ts                                      # Completes the Google sign-in with a token
+│   │   ├── useUpdateUser.ts                                      # Profile update call + error translation
 │   │   ├── useValidation.test.tsx
-│   │   └── useValidation.ts                         # initialErrors memoised; isValid exported; stable deps
+│   │   └── useValidation.ts                                      # Field validation resolved to the active language
 │   │
 │   ├── i18n/
 │   │   ├── LocaleContext.test.tsx
-│   │   ├── LocaleContext.tsx
+│   │   ├── LocaleContext.tsx                                     # LocaleProvider and useLocale()
 │   │   ├── translations.test.ts
-│   │   └── translations.ts                          # Full EN + UK with validation.rules.* and all UI strings
+│   │   └── translations.ts                                       # EN + UK dictionaries (single source of truth)
 │   │
 │   ├── mock/
-│   │   ├── mockDelay.ts
-│   │   └── newsData.ts                              # MOCK_NEWS_BY_LOCALE · CATEGORIES_BY_LOCALE · 16 articles × 2 langs
+│   │   ├── cabinet.test.ts
+│   │   ├── mockArticles.ts                                       # Demo news + journalists’ news, localised
+│   │   ├── mockDelay.ts                                          # Artificial latency of the mock backend
+│   │   ├── mockStore.ts                                          # Mock news storage, view counters, saved ids
+│   │   ├── mockUsers.ts                                          # Mock user database in localStorage
+│   │   ├── newsData.ts                                           # 16 articles × 2 languages, category lists
+│   │   └── noDemoAccounts.test.ts
 │   │
 │   ├── pages/
+│   │   ├── AdminPage/
+│   │   │   ├── AdminPage.module.css
+│   │   │   ├── AdminPage.test.tsx
+│   │   │   ├── AdminPage.tsx                                     # Admin shell with tabs (?tab=)
+│   │   │   ├── JournalistsTab.tsx                                # Journalist statistics + CSV / Excel export
+│   │   │   ├── NewsTab.tsx                                       # News moderation (take down)
+│   │   │   └── UsersTab.tsx                                      # Users: role selector, block / unblock
+│   │   │
+│   │   ├── ArticleEditorPage/
+│   │   │   ├── ArticleEditorPage.module.css
+│   │   │   ├── ArticleEditorPage.test.tsx
+│   │   │   └── ArticleEditorPage.tsx                             # Create / edit a news item
+│   │   │
 │   │   ├── ForgotPasswordPage/
-│   │   │   └── ForgotPasswordPage.tsx
+│   │   │   └── ForgotPasswordPage.tsx                            # Request a reset code
 │   │   │
 │   │   ├── HomePage/
 │   │   │   ├── CategoryFilter.module.css
 │   │   │   ├── CategoryFilter.test.tsx
-│   │   │   ├── CategoryFilter.tsx
-│   │   │   ├── HomeError.tsx
-│   │   │   ├── HomeGrid.tsx
+│   │   │   ├── CategoryFilter.tsx                                # Category buttons
+│   │   │   ├── HomeError.tsx                                     # Load-error state
+│   │   │   ├── HomeGrid.tsx                                      # Responsive card grid
 │   │   │   ├── homeHelpers.test.ts
-│   │   │   ├── homeHelpers.ts                       # filterByCategory(articles, category, locale)
-│   │   │   ├── HomeLoading.tsx                      # Uses t.home.loading
+│   │   │   ├── homeHelpers.ts                                    # filterByCategory (locale-aware “All”)
+│   │   │   ├── HomeLoading.tsx                                   # Loading state
 │   │   │   ├── HomePage.module.css
-│   │   │   ├── HomePage.tsx                         # Resets activeCategory on locale switch
-│   │   │   ├── HomeResultCount.tsx                  # Extracted sub-component: "Found X articles"
-│   │   │   └── HomeSearchBar.tsx                    # Extracted sub-component: search + date + clear
+│   │   │   ├── HomePage.tsx                                      # Home: grid, search, filter, sort
+│   │   │   ├── HomeResultCount.tsx                               # “Found N articles” label
+│   │   │   └── HomeSearchBar.tsx                                 # Search + date toolbar
 │   │   │
 │   │   ├── NewsDetailPage/
-│   │   │   ├── ArticleMeta.tsx                      # Passes locale to formatDate
-│   │   │   ├── DetailLoading.tsx
-│   │   │   ├── DetailNotFound.tsx
+│   │   │   ├── ArticleMeta.tsx                                   # Author, date, view counter
+│   │   │   ├── DetailLoading.tsx                                 # Loading state
+│   │   │   ├── DetailNotFound.tsx                                # Not-found state
 │   │   │   ├── NewsDetailPage.module.css
-│   │   │   ├── NewsDetailPage.tsx
-│   │   │   └── SaveButton.tsx                       # t.detail.save / t.detail.saved; Bookmark icons
+│   │   │   ├── NewsDetailPage.test.tsx
+│   │   │   ├── NewsDetailPage.tsx                                # Full article page
+│   │   │   ├── SaveButton.tsx                                    # Save / saved button
+│   │   │   ├── SourceLink.test.tsx
+│   │   │   └── SourceLink.tsx                                    # Credit + link for imported news
+│   │   │
+│   │   ├── OAuthCallbackPage/
+│   │   │   ├── OAuthCallbackPage.test.tsx
+│   │   │   └── OAuthCallbackPage.tsx                             # Reads #token, cleans the URL, signs in
 │   │   │
 │   │   ├── ProfilePage/
+│   │   │   ├── MyNewsTable.module.css
+│   │   │   ├── MyNewsTable.test.tsx
+│   │   │   ├── MyNewsTable.tsx                                   # Journalist’s own news with views
 │   │   │   ├── ProfileInfo.module.css
 │   │   │   ├── ProfileInfo.test.tsx
-│   │   │   ├── ProfileInfo.tsx
+│   │   │   ├── ProfileInfo.tsx                                   # Name, avatar, edit and sign-out buttons
 │   │   │   ├── ProfilePage.module.css
-│   │   │   ├── ProfilePage.tsx                      # Toast messages from t.profile.toast[savedType]
-│   │   │   ├── SavedArticleItem.tsx                 # aria-labels from t.profile.removeArticle / readArticle
-│   │   │   ├── SavedArticlesEmpty.tsx               # t.profile.savedEmpty
+│   │   │   ├── ProfilePage.tsx                                   # Profile: saved news, editing, own news
+│   │   │   ├── SavedArticleItem.tsx                              # One saved article row
+│   │   │   ├── SavedArticlesEmpty.tsx                            # Empty state
 │   │   │   ├── SavedArticlesList.module.css
-│   │   │   └── SavedArticlesList.tsx
+│   │   │   ├── SavedArticlesList.tsx                             # Saved articles list
+│   │   │   ├── SetPasswordNotice.module.css
+│   │   │   ├── SetPasswordNotice.test.tsx
+│   │   │   └── SetPasswordNotice.tsx                             # “Create a password” banner (Google accounts)
 │   │   │
 │   │   ├── ResetPasswordPage/
-│   │   │   └── ResetPasswordPage.tsx                # autoComplete="one-time-code" on OTP field
+│   │   │   └── ResetPasswordPage.tsx                             # Code + new password
 │   │   │
 │   │   └── SearchPage/
-│   │       ├── SearchFilters.tsx                    # All labels from t.search.*
-│   │       ├── SearchPage.module.css                # .stats display:flex; .statsIcon
-│   │       ├── SearchPage.tsx
-│   │       └── SearchResults.tsx                    # 🔍 emoji icon inline with foundOf(count, total)
+│   │       ├── SearchFilters.tsx                                 # Search inputs
+│   │       ├── SearchPage.module.css
+│   │       ├── SearchPage.tsx                                    # Search page with transition
+│   │       └── SearchResults.tsx                                 # Result list and counters
 │   │
 │   ├── router/
-│   │   └── PrivateRoute.tsx
+│   │   ├── PrivateRoute.tsx                                      # Requires sign-in
+│   │   ├── RoleRoute.test.tsx
+│   │   └── RoleRoute.tsx                                         # Requires one of the given roles
 │   │
 │   ├── schemas/
-│   │   ├── article.schema.ts
-│   │   ├── auth.schema.ts
-│   │   ├── index.ts
+│   │   ├── article.schema.ts                                     # Article, list, pending-save payload
+│   │   ├── auth.schema.ts                                        # Auth results, API user, reset response
+│   │   ├── cabinet.schema.ts                                     # Journalist and admin payloads
+│   │   ├── index.ts                                              # Barrel export
 │   │   ├── schemas.test.ts
-│   │   ├── storage.schema.ts
-│   │   └── user.schema.ts
+│   │   ├── storage.schema.ts                                     # Saved-articles storage
+│   │   └── user.schema.ts                                        # User, Role, strict stored user
 │   │
 │   ├── security/
-│   │   ├── csrf.test.ts
-│   │   ├── csrf.ts
 │   │   ├── inputGuard.test.ts
-│   │   ├── inputGuard.ts
+│   │   ├── inputGuard.ts                                         # Rejects script / URI / SQL probes and big payloads
 │   │   ├── rateLimiter.test.ts
-│   │   ├── rateLimiter.ts
+│   │   ├── rateLimiter.ts                                        # 5 failed sign-ins → 15 min lockout
 │   │   ├── sessionGuard.test.ts
-│   │   └── sessionGuard.ts
+│   │   └── sessionGuard.ts                                       # Per-tab session signature, cross-tab sign-out
 │   │
 │   ├── services/
-│   │   ├── api.ts
-│   │   ├── authService.ts
-│   │   ├── emailService.ts
-│   │   ├── newsService.ts                           # getAll/getById(signal, locale); Accept-Language header
-│   │   ├── savedArticlesService.ts
-│   │   └── storage.ts
+│   │   ├── adminService.ts                                       # Users, statistics, moderation (mock + API)
+│   │   ├── api.test.ts
+│   │   ├── api.ts                                                # Axios client: Bearer, Accept-Language, 401 handling
+│   │   ├── apiError.test.ts
+│   │   ├── apiError.ts                                           # ApiError with machine-readable code
+│   │   ├── authService.api.test.ts
+│   │   ├── authService.ts                                        # Login, register, reset, profile (mock + API)
+│   │   ├── emailService.ts                                       # EmailJS reset letters (mock mode)
+│   │   ├── imageService.ts                                       # Picture upload (POST /images)
+│   │   ├── journalistService.ts                                  # Journalist’s own news CRUD (mock + API)
+│   │   ├── newsService.ts                                        # Article list / detail, locale-aware
+│   │   ├── savedArticlesService.ts                               # Saved articles CRUD
+│   │   └── storage.ts                                            # Typed localStorage wrapper for auth data
 │   │
 │   ├── styles/
-│   │   └── global.css
+│   │   └── global.css                                            # Design tokens, reset, buttons, shared layouts
 │   │
 │   ├── tests/
-│   │   ├── setup.ts
-│   │   └── testHelpers.tsx
+│   │   ├── setup.ts                                              # jest-dom matchers
+│   │   └── testHelpers.tsx                                       # Shared render helpers
 │   │
 │   ├── utils/
+│   │   ├── exportTable.test.ts
+│   │   ├── exportTable.ts                                        # CSV (BOM, formula-safe) and Excel export
 │   │   ├── formatDate.test.ts
-│   │   ├── formatDate.ts                            # Locale-aware; formatter cache per locale (en-US / uk-UA)
+│   │   ├── formatDate.ts                                         # Cached Intl formatters per locale
 │   │   ├── hashPassword.test.ts
-│   │   ├── hashPassword.ts
-│   │   ├── logger.ts
-│   │   ├── resolveAuthError.ts                      # Decodes authService/rateLimiter error codes → locale string
+│   │   ├── hashPassword.ts                                       # SHA-256 pre-hash (mock mode only)
+│   │   ├── initials.test.ts
+│   │   ├── initials.ts                                           # Initials for the avatar fallback
+│   │   ├── journalistExport.ts                                   # Statistics → export tables
+│   │   ├── logger.ts                                             # Silent in production
+│   │   ├── prepareImage.test.ts
+│   │   ├── prepareImage.ts                                       # Validate, crop and re-encode pictures
+│   │   ├── resolveAuthError.ts                                   # Error code → localised message
 │   │   ├── sanitize.test.ts
-│   │   ├── sanitize.ts
+│   │   ├── sanitize.ts                                           # Text, e-mail, nickname sanitising and limits
 │   │   ├── validation.test.ts
-│   │   └── validation.ts
-│   │
-│   ├── App.tsx                                      # Root: providers → routes; all pages lazy-loaded
-│   ├── config.ts
-│   ├── env.d.ts                                     # Vite env variable TypeScript declarations
-│   └── main.tsx                                     # Entry point — CSRF init, StrictMode, createRoot
+│   │   └── validation.ts                                         # Field validators and password strength
+│   ├── App.tsx                                                   # Root: providers → routes, every page lazy-loaded, 404 → home
+│   ├── config.test.ts
+│   ├── config.ts                                                 # Environment-driven configuration (mock / API, timeouts, URLs)
+│   ├── env.d.ts                                                  # Typed Vite environment variables
+│   └── main.tsx                                                  # Entry point: global styles, StrictMode, createRoot
 │
-├── .env
-├── .env.example
+├── .env                                                          # Local values (git-ignored)
+├── .env.example                                                  # Documented variables, safe to commit
 ├── .gitignore
-├── eslint.config.js
-├── index.html                                       # CSP: unsafe-eval for Zod; frame-ancestors in comment
-├── LICENSE
+├── .prettierignore                                               # Files Prettier skips
+├── .prettierrc                                                   # Prettier options (tabs, no brace spacing)
+├── eslint.config.js                                              # ESLint flat config
+├── index.html                                                    # CSP + security meta tags, SPA redirect script
+├── LICENSE                                                       # MIT
 ├── package-lock.json
-├── package.json
+├── package.json                                                  # Scripts and dependencies
 ├── README.md
-├── tsconfig.json
-└── vite.config.ts
+├── tsconfig.json                                                 # Strict TypeScript options
+└── vite.config.ts                                                # Chunks, CSP plugin, 404.html, env handling, Vitest
 ```
 
 ---
 
-## Deployment — GitHub Pages
+## Deployment (GitHub Pages)
 
-```bash
-# 1. Set the repo name in vite.config.ts
-base: '/your-repo-name/',
+1. Put the production values in `.env.production` (not committed):
 
-# 2. Set the production backend URL in .env.production
-VITE_API_URL=https://your-backend.onrender.com
+   ```bash
+   VITE_USE_MOCK=false
+   VITE_API_URL=https://api.example.com/api
+   VITE_BASE_PATH=/<repository>/
+   ```
 
-# 3. Deploy
-npm run deploy    # = npm run build && gh-pages -d dist
-```
+2. Publish:
 
-The SPA fallback uses `public/404.html` to encode the original URL as a query
-string. The inline `<script>` in `index.html` decodes it via `history.replaceState`
-before React Router mounts — no reload, no flash of the home page.
+   ```bash
+   npm run deploy      # = npm run build && gh-pages -d dist
+   ```
+
+GitHub Pages serves `404.html` for unknown paths. The build generates it from `VITE_BASE_PATH` (a Vite plugin
+in `vite.config.ts`): it redirects to the app root with the original URL encoded in the query string, and the
+inline script in `index.html` restores it with `history.replaceState` before React Router mounts — no reload
+and no flash of the home page. Remember to add the site's origin to the backend's CORS configuration.
 
 ---
 
 ## License
 
-[![MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+Released under the [MIT License](./LICENSE).

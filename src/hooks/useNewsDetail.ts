@@ -62,7 +62,7 @@ export function useNewsDetail(): UseNewsDetailResult {
 
 		void fetchArticle();
 		return () => controller.abort();
-	}, [id, locale]);
+	}, [id, locale, t]);
 
 	const isSaved = !!article && savedArticles.some((a) => a.id === article.id);
 

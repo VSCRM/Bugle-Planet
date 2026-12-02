@@ -8,3 +8,4 @@ export * from "./article.schema";
 export * from "./user.schema";
 export * from "./auth.schema";
 export * from "./storage.schema";
+export * from "./cabinet.schema";

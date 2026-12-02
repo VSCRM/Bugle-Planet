@@ -17,13 +17,15 @@ export function ResetPasswordPage(): React.ReactElement {
 	const {form, errors, serverError, loading, handleChange, handleSubmit} =
 		useResetPasswordForm(email);
 
-	const validationTranslations = t.validation as Record<string, any>;
+	const validationTranslations = t.validation as Record<string, unknown>;
+	const translate = (key: string): string => {
+		const message = validationTranslations[key];
+		return typeof message === "string" ? message : key;
+	};
 
-	const passwordMsg = errors.password
-		? (validationTranslations[errors.password] ?? errors.password)
-		: "";
+	const passwordMsg = errors.password ? translate(errors.password) : "";
 	const confirmMsg = errors.confirmPassword
-		? (validationTranslations[errors.confirmPassword] ?? errors.confirmPassword)
+		? translate(errors.confirmPassword)
 		: "";
 
 	const codeValue = form.code || prefillCode;

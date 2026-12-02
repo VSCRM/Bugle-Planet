@@ -5,11 +5,29 @@ import {storage} from "./storage";
 import {hashPassword} from "../utils/hashPassword";
 import {guardFormPayload} from "../security/inputGuard";
 import {mockDelay} from "../mock/mockDelay";
-import {sanitizeEmail, sanitizeNickname} from "../utils/sanitize";
+import {
+	StoredMockUserSchema,
+	ensureMockSeed,
+	toPublicUser,
+	writeMockUser,
+	type StoredMockUser,
+} from "../mock/mockUsers";
+import {imageService} from "./imageService";
+import {
+	sanitizeEmail,
+	sanitizeFullName,
+	sanitizeNickname,
+} from "../utils/sanitize";
 import {sendResetCode} from "./emailService";
+import {toAuthCode} from "./apiError";
 import {z} from "zod";
-import {ResetRecordSchema} from "../schemas";
-import type {AuthResult, ForgotPasswordResponse} from "../schemas";
+import {
+	ApiAuthResponseSchema,
+	ApiUserSchema,
+	ForgotPasswordResultSchema,
+	ResetRecordSchema,
+} from "../schemas";
+import type {AuthResult, ForgotPasswordResponse, User} from "../schemas";
 import {logger} from "../utils/logger";
 
 const BCRYPT_ROUNDS = 10;
@@ -34,25 +52,21 @@ export interface AuthService {
 		code: string,
 		newPassword: string,
 	): Promise<AuthResult>;
+	/** Completes a Google sign-in: the backend redirected back with this JWT. */
+	loginWithToken(token: string): Promise<AuthResult>;
 }
 
 /** Allowed fields for a profile-update operation. */
 export interface UpdateUserPayload {
 	nickname?: string;
 	password?: string;
+	/** Required by the backend when the account already has a password and a new one is set. */
+	currentPassword?: string;
+	/** Journalist's full name (ПІБ), shown as the author of their news. */
+	fullName?: string;
+	/** A new profile photo chosen by the journalist. */
+	avatarFile?: File;
 }
-
-/**
- * Zod schema for a mock-DB user record stored in localStorage.
- * Kept private to this module — external code works with `User`, not raw records.
- */
-const StoredMockUserSchema = z.object({
-	username: z.string().min(1),
-	nickname: z.string(),
-	bcryptHash: z.string().min(1),
-});
-
-type StoredMockUser = z.infer<typeof StoredMockUserSchema>;
 
 // ─── Mock implementation (localStorage + bcrypt) ─────────────────────────────
 
@@ -65,6 +79,7 @@ const mockAuth: AuthService = {
 
 		try {
 			const networkHash = hashPassword(password);
+			await ensureMockSeed();
 			await mockDelay();
 
 			const stored = localStorage.getItem(`user_db_${email}`);
@@ -79,11 +94,9 @@ const mockAuth: AuthService = {
 
 			const ok = await compare(networkHash, user.bcryptHash);
 			if (!ok) return {success: false, message: "wrong_password"};
+			if (!user.enabled) return {success: false, message: "account_disabled"};
 
-			return {
-				success: true,
-				user: {username: user.username, nickname: user.nickname},
-			};
+			return {success: true, user: toPublicUser(user)};
 		} catch (err) {
 			logger.error("mockAuth.login failed", err, "authService");
 			return {success: false, message: "internal_error"};
@@ -114,9 +127,16 @@ const mockAuth: AuthService = {
 		const salt = await genSalt(BCRYPT_ROUNDS);
 		const bcryptHash = await hash(networkHash, salt);
 
-		const record: StoredMockUser = {username: email, nickname, bcryptHash};
-		localStorage.setItem(`user_db_${email}`, JSON.stringify(record));
-		return {success: true, user: {username: email, nickname}};
+		const record: StoredMockUser = {
+			username: email,
+			nickname,
+			bcryptHash,
+			role: "USER",
+			enabled: true,
+			createdAt: new Date().toISOString(),
+		};
+		writeMockUser(record);
+		return {success: true, user: toPublicUser(record)};
 	},
 
 	async updateUser(
@@ -139,17 +159,23 @@ const mockAuth: AuthService = {
 		if (updates.nickname !== undefined) {
 			patch.nickname = sanitizeNickname(updates.nickname);
 		}
+		if (updates.fullName !== undefined) {
+			patch.fullName = sanitizeFullName(updates.fullName);
+		}
+		if (updates.avatarFile) {
+			// The mock "upload" returns the shrunken picture itself as a data: address
+			patch.avatar = (
+				await imageService.upload(updates.avatarFile, "avatar")
+			).url;
+		}
 		if (updates.password) {
 			const salt = await genSalt(BCRYPT_ROUNDS);
 			patch.bcryptHash = await hash(hashPassword(updates.password), salt);
 		}
 
 		const updated: StoredMockUser = {...stored, ...patch};
-		localStorage.setItem(`user_db_${username}`, JSON.stringify(updated));
-		return {
-			success: true,
-			user: {username: updated.username, nickname: updated.nickname},
-		};
+		writeMockUser(updated);
+		return {success: true, user: toPublicUser(updated)};
 	},
 
 	async forgotPassword(rawEmail: string): Promise<ForgotPasswordResponse> {
@@ -196,75 +222,136 @@ const mockAuth: AuthService = {
 		if (result.success) localStorage.removeItem(`reset_${email}`);
 		return result;
 	},
+
+	/** Google sign-in needs the real backend; the mock layer has no OAuth. */
+	async loginWithToken(): Promise<AuthResult> {
+		return {success: false, message: "google_unavailable"};
+	},
 };
 
 // ─── Real API implementation (Axios) ─────────────────────────────────────────
 
+/**
+ * Runs a request and turns any failure into `{success: false, message: <code>}`,
+ * the shape the rest of the app (forms, hooks, resolveAuthError) already expects.
+ */
+async function guarded(
+	operation: () => Promise<AuthResult>,
+): Promise<AuthResult> {
+	try {
+		return await operation();
+	} catch (err) {
+		return {success: false, message: toAuthCode(err)};
+	}
+}
+
+/** Backend user → the safe user object of the app (never id/role/email twice, only what the UI uses). */
+function toUser(user: z.infer<typeof ApiUserSchema>): User {
+	return {
+		username: user.username,
+		nickname: user.nickname,
+		hasPassword: user.hasPassword,
+		role: user.role,
+		fullName: user.fullName,
+		avatar: user.avatar,
+	};
+}
+
+/** Validates a register/login/reset response and keeps its JWT when `keepToken` is set. */
+function acceptSession(data: unknown, keepToken: boolean): AuthResult {
+	const session = ApiAuthResponseSchema.parse(data);
+	if (keepToken) storage.setToken(session.token);
+	return {success: true, user: toUser(session.user)};
+}
+
+/**
+ * The real backend takes the PLAIN password over HTTPS and hashes it itself (BCrypt, cost 12),
+ * after checking the password rules. The old client-side SHA-256 "network hash" is gone: the
+ * server could not enforce any rule on a hash, and the hash was a password equivalent anyway.
+ */
 const apiAuth: AuthService = {
-	async login(email: string, password: string): Promise<AuthResult> {
-		const guard = guardFormPayload({email, password});
-		if (guard) return {success: false, message: "invalid_input"};
-		const {data} = await api.post<AuthResult>("/auth/login", {
-			email: sanitizeEmail(email),
-			passwordHash: hashPassword(password),
-		});
-		if (data.success && "token" in data) {
-			storage.setToken((data as {token: string}).token);
-		}
-		return data;
-	},
-
-	async register(
-		email: string,
-		password: string,
-		nickname: string,
-	): Promise<AuthResult> {
-		const {data} = await api.post<AuthResult>("/auth/register", {
-			email: sanitizeEmail(email),
-			passwordHash: hashPassword(password),
-			nickname: nickname ? sanitizeNickname(nickname) : undefined,
-		});
-		if (data.success && "token" in data) {
-			storage.setToken((data as {token: string}).token);
-		}
-		return data;
-	},
-
-	async updateUser(
-		username: string,
-		updates: UpdateUserPayload,
-	): Promise<AuthResult> {
-		const payload: Record<string, string> = {};
-		if (updates.nickname !== undefined)
-			payload["nickname"] = sanitizeNickname(updates.nickname);
-		if (updates.password)
-			payload["passwordHash"] = hashPassword(updates.password);
-		const {data} = await api.put<AuthResult>(`/users/${username}`, payload);
-		return data;
-	},
-
-	async forgotPassword(email: string): Promise<ForgotPasswordResponse> {
-		const {data} = await api.post<ForgotPasswordResponse>(
-			"/auth/forgot-password",
-			{
+	login: (email, password) =>
+		guarded(async () => {
+			// Only the email is pattern-checked: a password may legitimately contain any character.
+			if (guardFormPayload({email})) {
+				return {success: false, message: "invalid_input"};
+			}
+			const {data} = await api.post<unknown>("/auth/login", {
 				email: sanitizeEmail(email),
-			},
-		);
-		return data;
+				password,
+			});
+			return acceptSession(data, true);
+		}),
+
+	register: (email, password, nickname) =>
+		guarded(async () => {
+			const {data} = await api.post<unknown>("/auth/register", {
+				email: sanitizeEmail(email),
+				password,
+				nickname: nickname ? sanitizeNickname(nickname) : undefined,
+			});
+			return acceptSession(data, true);
+		}),
+
+	// The user comes from the token, so the username argument is not part of the URL
+	updateUser: (_username, updates) =>
+		guarded(async () => {
+			const payload: Record<string, string> = {};
+			if (updates.nickname !== undefined) {
+				payload["nickname"] = sanitizeNickname(updates.nickname);
+			}
+			if (updates.fullName !== undefined) {
+				payload["fullName"] = sanitizeFullName(updates.fullName);
+			}
+			if (updates.avatarFile) {
+				// The picture is uploaded first; the profile then just points at it
+				payload["avatarImageId"] = (
+					await imageService.upload(updates.avatarFile, "avatar")
+				).id;
+			}
+			if (updates.password) {
+				payload["password"] = updates.password;
+				if (updates.currentPassword) {
+					payload["currentPassword"] = updates.currentPassword;
+				}
+			}
+			const {data} = await api.put<unknown>("/users/me", payload);
+			return {success: true, user: toUser(ApiUserSchema.parse(data))};
+		}),
+
+	async forgotPassword(email): Promise<ForgotPasswordResponse> {
+		try {
+			const {data} = await api.post<unknown>("/auth/forgot-password", {
+				email: sanitizeEmail(email),
+			});
+			return ForgotPasswordResultSchema.parse(data);
+		} catch (err) {
+			return {success: false, message: toAuthCode(err)};
+		}
 	},
 
-	async resetPassword(
-		email: string,
-		code: string,
-		newPassword: string,
-	): Promise<AuthResult> {
-		const {data} = await api.post<AuthResult>("/auth/reset-password", {
-			email: sanitizeEmail(email),
-			code,
-			passwordHash: hashPassword(newPassword),
-		});
-		return data;
-	},
+	// The backend also returns a token here; it is ignored, the user signs in on the login page
+	resetPassword: (email, code, newPassword) =>
+		guarded(async () => {
+			const {data} = await api.post<unknown>("/auth/reset-password", {
+				email: sanitizeEmail(email),
+				code: code.trim(),
+				password: newPassword,
+			});
+			return acceptSession(data, false);
+		}),
+
+	loginWithToken: (token) =>
+		guarded(async () => {
+			storage.setToken(token);
+			try {
+				const {data} = await api.get<unknown>("/auth/me");
+				return {success: true, user: toUser(ApiUserSchema.parse(data))};
+			} catch (err) {
+				storage.clearAuth();
+				throw err;
+			}
+		}),
 };
 
 export const authService: AuthService = config.USE_MOCK ? mockAuth : apiAuth;

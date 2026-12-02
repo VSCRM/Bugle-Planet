@@ -2,11 +2,14 @@ import {useState, useEffect, useRef} from "react";
 import {useNavigate} from "react-router";
 import {useAuth} from "./useAuth";
 import {useEditProfileForm} from "./useEditProfileForm";
+import {useLocale} from "../i18n/LocaleContext";
+import {resolveAuthError} from "../utils/resolveAuthError";
 import type {UpdateUserPayload} from "../services/authService";
 
 export function useProfilePage() {
 	const {user, logout, updateUser, loading} = useAuth();
 	const navigate = useNavigate();
+	const {t} = useLocale();
 	const [editing, setEditing] = useState(false);
 	const [saveError, setSaveError] = useState("");
 	const [savedType, setSavedType] = useState<
@@ -25,14 +28,24 @@ export function useProfilePage() {
 		void navigate("/");
 	};
 
-	/** Persist profile changes and show a success toast for 3.5 s. */
-	const handleSave = async (payload: UpdateUserPayload): Promise<void> => {
+	/**
+	 * Persist profile changes and show a success toast for 3.5 s.
+	 * Resolves `false` on failure so the form keeps what the user typed.
+	 */
+	const handleSave = async (payload: UpdateUserPayload): Promise<boolean> => {
 		setSaveError("");
 		try {
-			await updateUser(payload);
+			const result = await updateUser(payload);
+			// authService reports failures as {success: false, message: <code>}, it does not throw
+			if (!result.success) {
+				setSaveError(resolveAuthError(result.message, t));
+				return false;
+			}
 		} catch (err) {
-			setSaveError((err as Error)?.message ?? "Не вдалося зберегти зміни.");
-			return;
+			setSaveError(
+				resolveAuthError((err as Error)?.message ?? "internal_error", t),
+			);
+			return false;
 		}
 
 		if (payload.nickname && payload.password) setSavedType("both");
@@ -46,11 +59,13 @@ export function useProfilePage() {
 			setSavedType(null);
 			toastTimerRef.current = null;
 		}, 3500);
+		return true;
 	};
 
 	const editForm = useEditProfileForm(user, handleSave);
 
 	const toggleEditing = (): void => setEditing((prev) => !prev);
+	const openEditing = (): void => setEditing(true);
 	const closeEditing = (): void => setEditing(false);
 
 	return {
@@ -62,6 +77,7 @@ export function useProfilePage() {
 		handleLogout,
 		handleSave,
 		toggleEditing,
+		openEditing,
 		closeEditing,
 		editForm,
 	};

@@ -1,0 +1,10 @@
+# Build output and generated files
+dist
+coverage
+node_modules
+package-lock.json
+
+# Local environment files
+.env
+.env.*
+!.env.example

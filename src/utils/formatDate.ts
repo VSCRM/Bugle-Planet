@@ -46,3 +46,26 @@ export function formatDate(iso: string, locale: Locale = "uk"): string {
 		return iso;
 	}
 }
+
+const DATETIME_CACHE = new Map<string, Intl.DateTimeFormat>();
+
+/**
+ * Short date with time for tables: "30.11.2026, 14:05" (uk) / "11/30/2026, 2:05 PM" (en).
+ * An invalid value is returned unchanged instead of throwing.
+ */
+export function formatDateTime(iso: string, locale: Locale = "uk"): string {
+	const tag = BCP47[locale];
+	let formatter = DATETIME_CACHE.get(tag);
+	if (!formatter) {
+		formatter = new Intl.DateTimeFormat(tag, {
+			day: "2-digit",
+			month: "2-digit",
+			year: "numeric",
+			hour: "2-digit",
+			minute: "2-digit",
+		});
+		DATETIME_CACHE.set(tag, formatter);
+	}
+	const date = new Date(iso);
+	return isNaN(date.getTime()) ? iso : formatter.format(date);
+}

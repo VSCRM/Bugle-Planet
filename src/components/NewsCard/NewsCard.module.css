@@ -54,16 +54,6 @@
 	color: var(--color-gray);
 }
 
-.badge {
-	background: var(--color-dark);
-	color: var(--color-bg);
-	padding: 2px 8px;
-	font-family: var(--font-mono);
-	font-size: 10px;
-	text-transform: uppercase;
-	letter-spacing: 0.5px;
-}
-
 .clockItem {
 	display: flex;
 	align-items: center;
@@ -78,6 +68,14 @@
 	flex-grow: 1;
 	font-size: 14px;
 	color: var(--color-gray);
+}
+
+.source {
+	margin: 8px 0 0;
+	font-family: var(--font-mono);
+	font-size: 11px;
+	color: var(--color-accent-dim);
+	text-transform: uppercase;
 }
 
 .actions {
@@ -133,4 +131,8 @@
 	.cardFeatured {
 		grid-column: auto;
 	}
+}
+
+.byline {
+	margin-top: 12px;
 }

@@ -5,9 +5,11 @@ import {readSavedArticles} from "./readSavedArticles";
 import {useAuthSync} from "../hooks/useAuthSync";
 import {useLogin} from "../hooks/useLogin";
 import {useRegister} from "../hooks/useRegister";
+import {useTokenLogin} from "../hooks/useTokenLogin";
 import {useArticleActions} from "../hooks/useArticleActions";
 import {useUpdateUser} from "../hooks/useUpdateUser";
 import {listenForSessionSync} from "../security/sessionGuard";
+import {UNAUTHORIZED_EVENT} from "../services/api";
 import type {User, Article} from "../schemas";
 
 interface AuthProviderProps {
@@ -52,7 +54,19 @@ export function AuthProvider({
 		return cleanup;
 	}, []);
 
+	// The backend rejected the stored token (expired or revoked): sign out here too.
+	// api.ts has already removed the token from storage.
+	useEffect(() => {
+		const onUnauthorized = (): void => {
+			setUser(null);
+			setSavedArticles([]);
+		};
+		window.addEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
+		return () => window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
+	}, []);
+
 	const login = useLogin(setUser, setSavedArticles, setLoading);
+	const loginWithToken = useTokenLogin(setUser, setSavedArticles, setLoading);
 	const register = useRegister(setUser, setSavedArticles, setLoading);
 	const updateUser = useUpdateUser(user, setUser, setLoading);
 	const {saveArticle, unsaveArticle} = useArticleActions(
@@ -71,6 +85,7 @@ export function AuthProvider({
 		savedArticles,
 		login,
 		register,
+		loginWithToken,
 		logout,
 		updateUser,
 		saveArticle,

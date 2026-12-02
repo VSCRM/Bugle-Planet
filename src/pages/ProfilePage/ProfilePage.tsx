@@ -1,8 +1,10 @@
-import {LogOut, Bookmark} from "lucide-react";
+import {Bookmark} from "lucide-react";
 import {useProfilePage} from "../../hooks/useProfilePage";
 import {useAuth} from "../../hooks/useAuth";
 import {useLocale} from "../../i18n/LocaleContext";
 import {ProfileInfo} from "./ProfileInfo";
+import {MyNewsTable} from "./MyNewsTable";
+import {SetPasswordNotice} from "./SetPasswordNotice";
 import {EditProfileForm} from "../../forms/EditProfileForm/EditProfileForm";
 import {SavedArticlesList} from "./SavedArticlesList";
 import {Toast} from "../../components/Toast/Toast";
@@ -19,6 +21,7 @@ export function ProfilePage(): React.ReactElement {
 		handleLogout,
 		handleSave,
 		toggleEditing,
+		openEditing,
 		closeEditing,
 	} = useProfilePage();
 
@@ -30,7 +33,12 @@ export function ProfilePage(): React.ReactElement {
 			{saveError && <Toast message={saveError} onClose={() => {}} />}
 
 			<div className={styles.card}>
-				<ProfileInfo user={user} onEdit={toggleEditing} />
+				<ProfileInfo
+					user={user}
+					onEdit={toggleEditing}
+					onLogout={handleLogout}
+				/>
+				{!editing && <SetPasswordNotice user={user} onCreate={openEditing} />}
 
 				{editing && (
 					<EditProfileForm
@@ -40,11 +48,9 @@ export function ProfilePage(): React.ReactElement {
 						loading={loading}
 					/>
 				)}
-
-				<button className={styles.logoutBtn} onClick={handleLogout}>
-					<LogOut size={16} aria-hidden="true" /> {t.profile.logoutBtn}
-				</button>
 			</div>
+
+			{user?.role === "JOURNALIST" && <MyNewsTable />}
 
 			<div className={styles.savedSection}>
 				<h3 className={styles.savedTitle}>

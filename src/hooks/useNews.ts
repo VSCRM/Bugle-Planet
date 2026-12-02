@@ -56,7 +56,7 @@ export function useNews(): UseNewsResult {
 
 		void fetchArticles();
 		return () => controller.abort();
-	}, [locale]); // re-fetch when language switches
+	}, [locale, t]); // re-fetch when language switches
 
 	return {
 		articles,

@@ -3,6 +3,8 @@ import {
 	sanitizeText,
 	sanitizeEmail,
 	sanitizeNickname,
+	sanitizeFullName,
+	sanitizeMultiline,
 	sanitizeSearchQuery,
 	safeStringify,
 	safeParse,
@@ -173,5 +175,56 @@ describe("isValidUserShape", () => {
 		expect(
 			isValidUserShape({username: "a".repeat(FIELD_LIMITS.email + 1)}),
 		).toBe(false);
+	});
+});
+
+describe("sanitizeFullName", () => {
+	it("keeps a Ukrainian full name with hyphen and apostrophe", () => {
+		expect(sanitizeFullName("Олена Петренко-Мельник")).toBe(
+			"Олена Петренко-Мельник",
+		);
+		expect(sanitizeFullName("Дар'я Іваненко")).toBe("Дар'я Іваненко");
+	});
+
+	it("keeps Latin names too", () => {
+		expect(sanitizeFullName("Anna-Maria O'Neil Jr.")).toBe(
+			"Anna-Maria O'Neil Jr.",
+		);
+	});
+
+	it("removes digits and markup/URL symbols so a name cannot carry a tag or a link", () => {
+		const cleaned = sanitizeFullName(
+			"Іван<script>alert(1)</script> 2000 https://x.io",
+		);
+		expect(cleaned).toBe("Іванalert httpsx.io");
+		expect(cleaned).not.toMatch(/[<>():/\d]/);
+	});
+
+	it("collapses repeated spaces and trims", () => {
+		expect(sanitizeFullName("  Олена    Петренко  ")).toBe("Олена Петренко");
+	});
+
+	it("cuts to the maximum length", () => {
+		expect(sanitizeFullName("А".repeat(300)).length).toBe(
+			FIELD_LIMITS.fullName,
+		);
+	});
+});
+
+describe("sanitizeMultiline", () => {
+	it("keeps paragraph breaks and unifies line endings", () => {
+		expect(sanitizeMultiline("a\r\n\r\nb\rc", 100)).toBe("a\n\nb\nc");
+	});
+
+	it("removes control characters but not text", () => {
+		expect(sanitizeMultiline("a\u0000b\u0007c\u007Fd", 100)).toBe("abcd");
+	});
+
+	it("does NOT strip markup-like text (it is shown as plain text, React escapes it)", () => {
+		expect(sanitizeMultiline("2 < 3 > 1", 100)).toBe("2 < 3 > 1");
+	});
+
+	it("trims and cuts to the limit", () => {
+		expect(sanitizeMultiline("  abcdef  ", 3)).toBe("abc");
 	});
 });

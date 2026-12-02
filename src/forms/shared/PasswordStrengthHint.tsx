@@ -3,7 +3,7 @@
  * Rules turn green (✓) as each requirement is met — identical behaviour
  * to the original Bugle-Planet-main PasswordStrengthHint.jsx.
  */
-import {getPasswordStrength} from "../../utils/validation";
+import {getPasswordStrength, PASSWORD_MIN} from "../../utils/validation";
 import {useLocale} from "../../i18n/LocaleContext";
 import styles from "./PasswordStrengthHint.module.css";
 
@@ -15,12 +15,16 @@ interface PasswordStrengthHintProps {
 function useRules() {
 	const {t} = useLocale();
 	return [
-		{label: t.validation.rules.minLength, test: (v: string) => v.length >= 6},
+		{
+			label: t.validation.rules.minLength,
+			test: (v: string) => v.length >= PASSWORD_MIN,
+		},
 		{
 			label: t.validation.rules.latinOnly,
 			test: (v: string) => !/[\u0080-\uFFFF]/.test(v),
 		},
 		{label: t.validation.rules.upperCase, test: (v: string) => /[A-Z]/.test(v)},
+		{label: t.validation.rules.lowerCase, test: (v: string) => /[a-z]/.test(v)},
 		{label: t.validation.rules.digit, test: (v: string) => /[0-9]/.test(v)},
 	];
 }

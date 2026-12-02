@@ -26,6 +26,7 @@ export function makeAuthContext(
 		savedArticles: [],
 		login: vi.fn(),
 		register: vi.fn(),
+		loginWithToken: vi.fn(),
 		logout: vi.fn(),
 		updateUser: vi.fn(),
 		saveArticle: vi.fn().mockReturnValue("saved"),

@@ -41,4 +41,47 @@ describe("ProfileInfo", () => {
 		);
 		expect(screen.getByText("a")).toBeInTheDocument();
 	});
+	describe("journalist and admin", () => {
+		const renderFor = (user: typeof MOCK_USER) =>
+			render(
+				<LocaleWrapper>
+					<ProfileInfo user={user} onEdit={vi.fn()} />
+				</LocaleWrapper>,
+			);
+
+		it("shows a journalist by the full name that is printed under their news", () => {
+			renderFor({...MOCK_USER, role: "JOURNALIST", fullName: "Олена Петренко"});
+			expect(
+				screen.getByRole("heading", {name: "Олена Петренко"}),
+			).toBeInTheDocument();
+			expect(screen.getByText("Журналіст")).toBeInTheDocument();
+		});
+
+		it("shows the journalist's photo instead of the initial", () => {
+			const {container} = renderFor({
+				...MOCK_USER,
+				role: "JOURNALIST",
+				avatar: "https://x.test/o.jpg",
+			});
+			expect(
+				container.querySelector('img[src="https://x.test/o.jpg"]'),
+			).not.toBeNull();
+			expect(screen.queryByText("T")).not.toBeInTheDocument();
+		});
+
+		it("falls back to the nickname when no full name is set", () => {
+			renderFor({...MOCK_USER, role: "JOURNALIST"});
+			expect(screen.getByRole("heading", {name: "Tester"})).toBeInTheDocument();
+		});
+
+		it("labels an administrator", () => {
+			renderFor({...MOCK_USER, role: "ADMIN"});
+			expect(screen.getByText("Адміністратор")).toBeInTheDocument();
+		});
+
+		it("shows no role label for an ordinary reader", () => {
+			renderFor({...MOCK_USER, role: "USER"});
+			expect(screen.queryByText("Читач")).not.toBeInTheDocument();
+		});
+	});
 });

@@ -39,25 +39,46 @@
 	display: block;
 }
 
+/* The border belongs to the wrapper (not to the input and the button separately), so the
+   eye button can never stick out of the frame, and the border stays on hover and focus. */
 .passwordWrap {
-	position: relative;
+	display: flex;
+	align-items: stretch;
+	width: 100%;
+	border: var(--border-std);
+	background: var(--color-bg);
+	transition: var(--transition-fast);
 }
 
-/* Input inside a password wrapper needs extra right padding so text
-   never slides behind the toggle button. */
+.passwordWrap:focus-within {
+	border-color: var(--color-accent);
+}
+
+.passwordWrapError,
+.passwordWrapError:focus-within {
+	border-color: var(--color-error);
+}
+
 .passwordWrap .input {
-	padding-right: 42px;
+	flex: 1 1 auto;
+	min-width: 0;
+	width: auto;
+	border: none;
+	background: transparent;
+	display: block;
 }
 
 .eyeBtn {
-	position: absolute;
-	right: 0;
-	top: 0;
-	bottom: 0;
-	width: 40px;
+	flex: 0 0 44px;
+	width: 44px;
+	min-width: 44px;
+	min-height: 0;
+	padding: 0;
+	margin: 0;
 	background: none;
 	border: none;
-	border-left: 1px solid var(--color-border-light, #ddd);
+	border-left: var(--border-std);
+	border-radius: 0;
 	cursor: pointer;
 	color: var(--color-gray);
 	display: flex;
@@ -66,52 +87,12 @@
 	transition: var(--transition-fast);
 }
 
-.eyeBtn:hover {
+/* Only the background and the icon change; the black border lines stay */
+.eyeBtn:hover,
+.eyeBtn:focus-visible {
 	color: var(--color-dark);
-	background: var(--color-bg);
-}
-
-.submitBtn {
-	width: 100%;
-	padding: 12px;
-	background: var(--color-dark);
-	color: var(--color-bg);
-	border: var(--border-std);
-	cursor: pointer;
-	text-transform: uppercase;
-	font-weight: 600;
-	font-family: var(--font-mono);
-	letter-spacing: 1px;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 8px;
-	transition: var(--transition-fast);
-}
-
-.submitBtn:hover:not(:disabled) {
-	background: var(--color-accent);
-	color: var(--color-dark);
-}
-
-.submitBtn:disabled {
-	opacity: 0.6;
-	cursor: not-allowed;
-}
-
-.spinner {
-	animation: spin 1s linear infinite;
-}
-
-.formError {
-	color: var(--color-white);
-	background: var(--color-error);
-	padding: 10px;
-	margin-bottom: 15px;
-	font-size: 13px;
-	text-align: center;
-	border: var(--border-std);
-	font-family: var(--font-mono);
+	background: var(--color-bg-alt);
+	outline: none;
 }
 
 .formFooter {
@@ -128,17 +109,6 @@
 }
 
 .footerLink:hover {
-	color: var(--color-accent);
-}
-
-.footerSecondary {
-	color: var(--color-gray);
-	font-size: 12px;
-	text-decoration: none;
-	transition: var(--transition-fast);
-}
-
-.footerSecondary:hover {
 	color: var(--color-accent);
 }
 

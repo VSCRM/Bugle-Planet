@@ -2,14 +2,11 @@ import {describe, it, expect, vi} from "vitest";
 import {renderHook, act} from "@testing-library/react";
 import {useEditProfileForm} from "./useEditProfileForm";
 import {LocaleWrapper, MOCK_USER} from "../tests/testHelpers";
-import {TRANSLATIONS} from "../i18n/translations";
 import type {ReactNode} from "react";
 
 const wrapper = ({children}: {children: ReactNode}) => (
 	<LocaleWrapper>{children}</LocaleWrapper>
 );
-
-const t = TRANSLATIONS.uk.validation;
 
 describe("useEditProfileForm", () => {
 	it("initialises nickname from the current user", () => {

@@ -30,6 +30,7 @@ export function LoginForm(): React.ReactElement {
 		setEmail,
 		setPassword,
 		setEmailError,
+		handleGoogleLogin,
 		handleSubmit,
 	} = useLoginForm();
 
@@ -38,8 +39,8 @@ export function LoginForm(): React.ReactElement {
 		const val = e.target.value;
 		setEmail(val);
 		const key = validateEmail(val);
-		const validationTranslations = t.validation as Record<string, any>;
-		setEmailError(key ? (validationTranslations[key] ?? "") : "");
+		const message = key ? (t.validation as Record<string, unknown>)[key] : "";
+		setEmailError(typeof message === "string" ? message : "");
 	};
 
 	const isSubmitDisabled = Boolean(emailError) || !email || !password;
@@ -76,11 +77,7 @@ export function LoginForm(): React.ReactElement {
 				/>
 			</form>
 
-			<GoogleLoginButton
-				onLogin={() => {
-					/* wire up when backend OAuth is ready */
-				}}
-			/>
+			<GoogleLoginButton onLogin={handleGoogleLogin} />
 			<LoginFormFooter />
 		</AuthLayout>
 	);

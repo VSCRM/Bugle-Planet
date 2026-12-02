@@ -1,7 +1,8 @@
 /**
- * GoogleLoginButton — UI stub for Google OAuth.
+ * GoogleLoginButton — "Sign in with Google".
  *
- * Wire up `onLogin` when the backend provides a Google OAuth endpoint.
+ * `onLogin` sends the browser to the backend (`/oauth2/authorization/google`), which runs the
+ * OAuth2 handshake and redirects back to `/oauth-callback#token=<jwt>`.
  */
 import {useLocale} from "../../i18n/LocaleContext";
 import styles from "./forms.module.css";

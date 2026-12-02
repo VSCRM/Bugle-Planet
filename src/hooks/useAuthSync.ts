@@ -36,7 +36,17 @@ export function useAuthSync(
 	// On logout clear everything including the JWT token and session.
 	useEffect(() => {
 		if (user) {
-			const safeUser: User = {username: user.username, nickname: user.nickname};
+			// An explicit whitelist: nothing else (a hash, a token, …) can ever be written by accident.
+			// The role, full name and photo must survive a page refresh, otherwise a journalist would
+			// lose the "Write news" link and the editor page after reloading.
+			const safeUser: User = {
+				username: user.username,
+				nickname: user.nickname,
+				hasPassword: user.hasPassword,
+				role: user.role,
+				fullName: user.fullName,
+				avatar: user.avatar,
+			};
 			const serialized = safeStringify(safeUser);
 			if (serialized) {
 				localStorage.setItem("bp_user", serialized);

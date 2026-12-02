@@ -39,24 +39,30 @@ const mockService: SavedArticlesService = {
 
 // ─── Real API implementation (Axios) ─────────────────────────────────────────
 
+/**
+ * The backend identifies the user by the JWT, so `username` is not part of the URLs:
+ * one user can never read or change another user's list, whatever is sent.
+ */
 const apiService: SavedArticlesService = {
 	/**
-	 * GET /users/:username/saved
-	 * Validates the response with ArticlesArraySchema before returning so callers
-	 * always receive a well-typed `Article[]` rather than a blindly-cast payload.
+	 * GET /users/me/saved
+	 * Validated with ArticlesArraySchema before returning, so callers always receive a
+	 * well-typed `Article[]` rather than a blindly-cast payload.
 	 */
-	async getAll(username: string): Promise<Article[]> {
-		const {data} = await api.get<unknown>(`/users/${username}/saved`);
+	async getAll(): Promise<Article[]> {
+		const {data} = await api.get<unknown>("/users/me/saved");
 		// Runtime-validate: throws ZodError if the server sends unexpected data.
 		return ArticlesArraySchema.parse(data);
 	},
 
-	async save(username: string, article: Article): Promise<void> {
-		await api.post(`/users/${username}/saved`, article);
+	/** PUT /users/me/saved/:id — idempotent, saving twice is not an error. */
+	async save(_username: string, article: Article): Promise<void> {
+		await api.put(`/users/me/saved/${article.id}`);
 	},
 
-	async remove(username: string, articleId: number): Promise<void> {
-		await api.delete(`/users/${username}/saved/${articleId}`);
+	/** DELETE /users/me/saved/:id — idempotent as well. */
+	async remove(_username: string, articleId: number): Promise<void> {
+		await api.delete(`/users/me/saved/${articleId}`);
 	},
 };
 

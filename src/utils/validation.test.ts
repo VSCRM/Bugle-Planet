@@ -68,15 +68,16 @@ describe("validateNickname", () => {
 describe("validatePassword", () => {
 	it("returns empty string for a strong password", () => {
 		expect(validatePassword("SecureP4ss")).toBe("");
-		expect(validatePassword("Hello1")).toBe("");
+		expect(validatePassword("Hello123")).toBe("");
 	});
 
 	it('returns "required" key for an empty password', () => {
 		expect(validatePassword("")).toBe("required");
 	});
 
-	it('returns "minPassword" key for a password shorter than 6 characters', () => {
+	it('returns "minPassword" key for a password shorter than 8 characters', () => {
 		expect(validatePassword("Ab1")).toBe("minPassword");
+		expect(validatePassword("Abcdef1")).toBe("minPassword");
 	});
 
 	it('returns "passwordUpper" key when no uppercase letter is present', () => {
@@ -89,7 +90,26 @@ describe("validatePassword", () => {
 	});
 
 	it('returns "latinOnly" key for non-ASCII (Cyrillic) characters', () => {
-		expect(validatePassword("Пароль1")).toBe("latinOnly");
+		expect(validatePassword("Пароль123")).toBe("latinOnly");
+	});
+});
+
+describe("validatePassword — rules enforced by the backend", () => {
+	it('returns "maxPassword" above 72 characters (the BCrypt limit)', () => {
+		expect(validatePassword("Aa1" + "x".repeat(70))).toBe("maxPassword");
+		expect(validatePassword("Aa1" + "x".repeat(69))).toBe("");
+	});
+
+	it('returns "noSpaces" when the password contains whitespace', () => {
+		expect(validatePassword("Secure pass1")).toBe("noSpaces");
+	});
+
+	it('returns "passwordLower" when there is no lowercase letter', () => {
+		expect(validatePassword("ALLUPPER123")).toBe("passwordLower");
+	});
+
+	it("accepts symbols", () => {
+		expect(validatePassword("Str0ng!Pass#")).toBe("");
 	});
 });
 
@@ -158,7 +178,7 @@ describe("VALIDATORS lookup table", () => {
 	it("delegates correctly to the underlying validators", () => {
 		expect(VALIDATORS["email"]!("good@example.com")).toBe("");
 		expect(VALIDATORS["email"]!("bad-value")).not.toBe("");
-		expect(VALIDATORS["password"]!("Secure1")).toBe("");
+		expect(VALIDATORS["password"]!("Secure12")).toBe("");
 		expect(VALIDATORS["password"]!("weak")).not.toBe("");
 	});
 });

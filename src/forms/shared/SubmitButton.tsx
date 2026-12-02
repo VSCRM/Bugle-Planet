@@ -5,6 +5,8 @@ interface SubmitButtonProps {
 	disabled?: boolean;
 	label: string;
 	loadingLabel?: string;
+	/** No top margin: for a button that stands in one row with other buttons. */
+	flush?: boolean;
 }
 
 /** Primary submit button with loading state. */
@@ -13,6 +15,7 @@ export function SubmitButton({
 	disabled = false,
 	label,
 	loadingLabel = "Loading…",
+	flush = false,
 }: SubmitButtonProps): React.ReactElement {
 	return (
 		<button
@@ -20,7 +23,7 @@ export function SubmitButton({
 			className="btn btn--primary btn--full"
 			disabled={disabled || loading}
 			aria-busy={loading}
-			style={{marginTop: 8}}>
+			style={flush ? undefined : {marginTop: 8}}>
 			{loading ? (
 				<>
 					<Loader2

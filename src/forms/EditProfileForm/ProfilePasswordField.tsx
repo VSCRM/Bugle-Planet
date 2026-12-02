@@ -10,12 +10,15 @@ import {useLocale} from "../../i18n/LocaleContext";
 interface ProfilePasswordFieldProps {
 	value: string;
 	error?: string;
+	/** Overrides the default label, e.g. "Create a password" for a Google account without one. */
+	label?: string;
 	onChange: (e: ChangeEvent<HTMLInputElement>) => void;
 }
 
 export function ProfilePasswordField({
 	value,
 	error,
+	label,
 	onChange,
 }: ProfilePasswordFieldProps): React.ReactElement {
 	const {t} = useLocale();
@@ -24,7 +27,7 @@ export function ProfilePasswordField({
 			<PasswordInput
 				name="password"
 				placeholder={t.editProfile.placeholder.password}
-				label={t.editProfile.passwordLabel}
+				label={label ?? t.editProfile.passwordLabel}
 				value={value}
 				error={error}
 				onChange={onChange}

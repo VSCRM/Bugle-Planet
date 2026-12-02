@@ -1,60 +1,98 @@
 /**
  * Shared Axios instance.
  *
- * Security middleware applied here (once) for all requests:
- * ─────────────────────────────────────────────────────────
- * 1. CSRF token header on every state-mutating request.
- * 2. Request timeout (10 s) — prevents hanging connections.
- * 3. Credentials: true — sends session cookies cross-origin when the backend
- *    sets CORS allow-credentials.
+ * Request side (applied once for every call)
+ * ──────────────────────────────────────────
+ * 1. `Authorization: Bearer <jwt>` on the routes that need it.
+ *    The token is NOT sent to public routes (news, login, register, …): the backend
+ *    validates any token it receives, so a stale one would break even public pages.
+ * 2. `Accept-Language` from the chosen UI language, so the backend answers in it.
+ * 3. A request timeout — prevents hanging connections.
  *
- * Error normalisation:
- * ────────────────────
- * The response interceptor extracts a human-readable message from any API
- * error shape so callers never have to inspect axios internals.
+ * There is no CSRF header and no cookie: authentication is a Bearer token in a
+ * header, which a foreign site cannot make the browser attach by itself.
+ *
+ * Response side
+ * ─────────────
+ * Every failure becomes an `ApiError` carrying the backend's machine-readable `code`.
+ * A 401 on a request that carried a token means the session expired: the stored
+ * credentials are dropped and `UNAUTHORIZED_EVENT` is fired so AuthProvider logs out.
  */
 import axios, {type AxiosError, type InternalAxiosRequestConfig} from "axios";
-import {getCsrfToken} from "../security/csrf";
+import config from "../config";
+import {LOCALE_STORAGE_KEY} from "../i18n/translations";
 import {logger} from "../utils/logger";
+import {ApiError} from "./apiError";
+import {storage} from "./storage";
 
-const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS", "TRACE"]);
+/** Fired on `window` when the backend rejects the stored token. */
+export const UNAUTHORIZED_EVENT = "bp:unauthorized";
+
+/** Routes that require the JWT. Everything else is public (see the backend SecurityConfig). */
+function needsToken(url: string | undefined): boolean {
+	return (
+		!!url &&
+		(url.startsWith("/users/") ||
+			url === "/auth/me" ||
+			url.startsWith("/journalist/") ||
+			url === "/images" ||
+			url.startsWith("/admin/"))
+	);
+}
+
+function currentLocale(): string {
+	try {
+		return localStorage.getItem(LOCALE_STORAGE_KEY) === "en" ? "en" : "uk";
+	} catch {
+		return "uk";
+	}
+}
 
 export const api = axios.create({
-	baseURL: import.meta.env.VITE_API_URL ?? "http://localhost:3000",
-	timeout: 10_000,
-	withCredentials: true,
+	baseURL: config.API_BASE_URL,
+	timeout: config.API_TIMEOUT_MS,
 	headers: {
 		"Content-Type": "application/json",
 		Accept: "application/json",
 	},
 });
 
-/** Attach CSRF token to every non-safe request. */
-api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
-	const method = (config.method ?? "GET").toUpperCase();
-	if (!SAFE_METHODS.has(method)) {
-		config.headers["X-CSRF-Token"] = getCsrfToken();
+api.interceptors.request.use((request: InternalAxiosRequestConfig) => {
+	const token = storage.getToken();
+	if (
+		token &&
+		needsToken(request.url) &&
+		!request.headers.has("Authorization")
+	) {
+		request.headers.set("Authorization", `Bearer ${token}`);
 	}
-	return config;
+	if (!request.headers.has("Accept-Language")) {
+		request.headers.set("Accept-Language", currentLocale());
+	}
+	return request;
 });
 
-/** Normalise error responses into a plain Error with a readable message. */
 api.interceptors.response.use(
 	(response) => response,
-	(error: AxiosError<{message?: string}>) => {
-		const message =
-			error.response?.data?.message ?? error.message ?? "Unknown network error";
+	(error: AxiosError<{detail?: string; code?: string}>) => {
+		const apiError = ApiError.from(error);
+
+		const hadToken = !!error.config?.headers?.has("Authorization");
+		if (apiError.status === 401 && hadToken) {
+			storage.clearAuth();
+			window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+		}
 
 		logger.error(
 			"API request failed",
 			{
 				url: error.config?.url,
-				status: error.response?.status,
-				message,
+				status: apiError.status,
+				code: apiError.code,
 			},
 			"api",
 		);
 
-		return Promise.reject(new Error(message));
+		return Promise.reject(apiError);
 	},
 );

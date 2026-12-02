@@ -20,6 +20,9 @@
 	flex-shrink: 0;
 	border: 3px solid var(--color-accent);
 	text-transform: uppercase;
+	/* The serif capital sits low in its line box: shrink the line and lift the glyph to the optical centre */
+	line-height: 1;
+	padding-bottom: 0.12em;
 }
 
 .details {
@@ -39,10 +42,25 @@
 	margin: 0;
 }
 
-.editBtn {
+/* Edit and sign-out: one column of equal buttons, centred against the whole card */
+.actions {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-self: center;
+	gap: 10px;
+	margin-left: auto;
+}
+
+.editBtn,
+.logoutBtn {
+	box-sizing: border-box;
 	display: inline-flex;
 	align-items: center;
+	justify-content: center;
 	gap: 6px;
+	min-width: 160px;
+	min-height: 40px;
 	padding: 9px 18px;
 	background: none;
 	border: var(--border-std);
@@ -58,4 +76,35 @@
 .editBtn:hover {
 	background: var(--color-accent);
 	color: var(--color-dark);
+}
+
+.logoutBtn {
+	border-color: var(--color-error);
+	color: var(--color-error);
+}
+
+.logoutBtn:hover {
+	background: var(--color-error);
+	color: #fff;
+}
+
+.avatarImg {
+	width: 80px;
+	height: 80px;
+	border-radius: 50%;
+	object-fit: cover;
+	flex-shrink: 0;
+	border: 3px solid var(--color-accent);
+}
+
+.role {
+	display: inline-block;
+	margin: 6px 0 0;
+	padding: 2px 10px;
+	background: var(--color-dark);
+	color: var(--color-accent);
+	font-family: var(--font-mono);
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
 }

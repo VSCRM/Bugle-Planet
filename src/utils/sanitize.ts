@@ -7,8 +7,13 @@
 export const FIELD_LIMITS = {
 	email: 254,
 	nickname: 32,
-	password: 128,
+	password: 72,
 	search: 200,
+	fullName: 120,
+	imageCredit: 120,
+	title: 150,
+	excerpt: 300,
+	content: 20_000,
 } as const;
 
 /**
@@ -48,8 +53,37 @@ export function sanitizeEmail(value: string): string {
  */
 export function sanitizeNickname(value: string): string {
 	return sanitizeText(value, FIELD_LIMITS.nickname).replace(
-		/[^a-zA-Z0-9 _\-а-яА-ЯіІїЇєЄ]/g,
+		/[^a-zA-Z0-9 _\-а-яА-ЯіІїЇєЄґҐ]/g,
 		"",
+	);
+}
+
+/**
+ * A person's full name (ПІБ): letters of any alphabet, spaces, hyphens, apostrophes and dots.
+ * Digits and symbols are removed, so a name cannot carry markup or a link.
+ */
+export function sanitizeFullName(value: string): string {
+	return sanitizeText(value, FIELD_LIMITS.fullName)
+		.replace(/[^\p{L}\p{M} '’.-]/gu, "")
+		.replace(/\s+/g, " ")
+		.trim();
+}
+
+/**
+ * Multi-line plain text (an article body): keeps new lines, removes control characters,
+ * unifies line breaks and cuts the text to `maxLength`.
+ *
+ * Markup is NOT stripped on purpose: the text is stored and shown as plain text (React escapes it),
+ * and removing "<…>" would damage legitimate text such as "2 < 3 > 1".
+ */
+export function sanitizeMultiline(value: string, maxLength: number): string {
+	return (
+		value
+			.replace(/\r\n?/g, "\n")
+			// eslint-disable-next-line no-control-regex -- stripping control characters is the purpose
+			.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+			.trim()
+			.slice(0, maxLength)
 	);
 }
 

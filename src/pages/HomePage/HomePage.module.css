@@ -24,10 +24,6 @@
 	letter-spacing: 1px;
 }
 
-.spinner {
-	animation: spin 1s linear infinite;
-}
-
 .error {
 	text-align: center;
 	padding: 40px;

@@ -30,7 +30,6 @@ interface LogEntry {
 function emit(entry: LogEntry): void {
 	if (IS_PROD) return; // suppress all output in production
 	const prefix = `[${entry.level.toUpperCase()}]${entry.context ? ` [${entry.context}]` : ""}`;
-	/* eslint-disable no-console */
 	switch (entry.level) {
 		case "debug":
 			console.debug(prefix, entry.message, entry.data ?? "");
@@ -45,7 +44,6 @@ function emit(entry: LogEntry): void {
 			console.error(prefix, entry.message, entry.data ?? "");
 			break;
 	}
-	/* eslint-enable no-console */
 }
 
 export const logger = {

@@ -29,12 +29,13 @@ export function PasswordInput({
 					{label}
 				</label>
 			)}
-			<div className={styles.passwordWrap}>
+			<div
+				className={`${styles.passwordWrap}${error ? ` ${styles.passwordWrapError}` : ""}`}>
 				<input
 					id={name}
 					name={name}
 					type={visible ? "text" : "password"}
-					className={`${styles.input}${error ? ` ${styles.inputError}` : ""}`}
+					className={styles.input}
 					aria-invalid={Boolean(error)}
 					aria-describedby={error ? `${name}-error` : undefined}
 					{...rest}

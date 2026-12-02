@@ -1,5 +1,5 @@
 import {z} from "zod";
-import {UserSchema} from "./user.schema";
+import {UserSchema, RoleSchema} from "./user.schema";
 
 /** Shared base for both success and failure auth results. */
 const AuthResultBase = z.object({success: z.boolean()});
@@ -51,3 +51,23 @@ export const ForgotPasswordResponseSchema = z.discriminatedUnion("success", [
 export type ForgotPasswordResponse = z.infer<
 	typeof ForgotPasswordResponseSchema
 >;
+
+/**
+ * The user object the backend returns (`/auth/me`, `PUT /users/me`, inside auth responses).
+ * Only what the frontend needs is declared; Zod drops the rest (id, role, hasPassword, …).
+ */
+export const ApiUserSchema = z.object({
+	username: z.string().min(1),
+	nickname: z.string().optional(),
+	hasPassword: z.boolean().optional(),
+	role: RoleSchema.optional(),
+	fullName: z.string().optional(),
+	avatar: z.string().optional(),
+});
+
+/** Response of register / login / reset-password: the JWT plus the user. */
+export const ApiAuthResponseSchema = z.object({
+	success: z.literal(true),
+	token: z.string().min(1),
+	user: ApiUserSchema,
+});

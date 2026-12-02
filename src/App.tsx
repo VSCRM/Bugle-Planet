@@ -27,6 +27,7 @@ import {ErrorBoundary} from "./components/ErrorBoundary/ErrorBoundary";
 import {Header} from "./components/Header/Header";
 import {Spinner} from "./components/ui/Spinner";
 import {PrivateRoute} from "./router/PrivateRoute";
+import {RoleRoute} from "./router/RoleRoute";
 import styles from "./components/Layout/Layout.module.css";
 
 // ─── Lazy-loaded page components ─────────────────────────────────────────────
@@ -67,6 +68,21 @@ const ResetPasswordPage = lazy(() =>
 		default: m.ResetPasswordPage,
 	})),
 );
+const ArticleEditorPage = lazy(() =>
+	import("./pages/ArticleEditorPage/ArticleEditorPage").then((m) => ({
+		default: m.ArticleEditorPage,
+	})),
+);
+const AdminPage = lazy(() =>
+	import("./pages/AdminPage/AdminPage").then((m) => ({
+		default: m.AdminPage,
+	})),
+);
+const OAuthCallbackPage = lazy(() =>
+	import("./pages/OAuthCallbackPage/OAuthCallbackPage").then((m) => ({
+		default: m.OAuthCallbackPage,
+	})),
+);
 
 /** Full-screen loading fallback shown during code-split chunk download. */
 function PageFallback(): React.ReactElement {
@@ -101,12 +117,37 @@ function AppRoutes(): React.ReactElement {
 					<Route path="/register" element={<RegisterForm />} />
 					<Route path="/forgot-password" element={<ForgotPasswordPage />} />
 					<Route path="/reset-password" element={<ResetPasswordPage />} />
+					<Route path="/oauth-callback" element={<OAuthCallbackPage />} />
 					<Route
 						path="/profile"
 						element={
 							<PrivateRoute>
 								<ProfilePage />
 							</PrivateRoute>
+						}
+					/>
+					<Route
+						path="/journalist/new"
+						element={
+							<RoleRoute roles={["JOURNALIST"]}>
+								<ArticleEditorPage />
+							</RoleRoute>
+						}
+					/>
+					<Route
+						path="/journalist/edit/:id"
+						element={
+							<RoleRoute roles={["JOURNALIST"]}>
+								<ArticleEditorPage />
+							</RoleRoute>
+						}
+					/>
+					<Route
+						path="/admin"
+						element={
+							<RoleRoute roles={["ADMIN"]}>
+								<AdminPage />
+							</RoleRoute>
 						}
 					/>
 					<Route path="*" element={<HomePage />} />

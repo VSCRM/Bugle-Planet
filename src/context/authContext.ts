@@ -18,6 +18,8 @@ export interface AuthContextValue {
 		password: string,
 		nickname: string,
 	) => Promise<AuthResult>;
+	/** Completes a Google sign-in from the JWT the backend put in the redirect URL. */
+	loginWithToken: (token: string) => Promise<AuthResult>;
 	logout: () => void;
 	updateUser: (payload: UpdateUserPayload) => Promise<AuthResult>;
 	saveArticle: (article: Article) => "saved" | "redirect";

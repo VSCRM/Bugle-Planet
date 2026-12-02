@@ -282,3 +282,61 @@ describe("SortOrderSchema", () => {
 		expect(SortOrderSchema.safeParse("").success).toBe(false);
 	});
 });
+
+describe("user schemas — hasPassword", () => {
+	it("UserSchema accepts hasPassword and treats it as optional", () => {
+		expect(
+			UserSchema.safeParse({username: "a@b.com", hasPassword: false}).success,
+		).toBe(true);
+		expect(UserSchema.safeParse({username: "a@b.com"}).success).toBe(true);
+	});
+
+	it("UserSchema rejects a non-boolean hasPassword", () => {
+		expect(
+			UserSchema.safeParse({username: "a@b.com", hasPassword: "no"}).success,
+		).toBe(false);
+	});
+
+	it("StoredUserSchema keeps accepting hasPassword but still rejects unknown keys", () => {
+		expect(
+			StoredUserSchema.safeParse({username: "a@b.com", hasPassword: false})
+				.success,
+		).toBe(true);
+		expect(
+			StoredUserSchema.safeParse({username: "a@b.com", bcryptHash: "$2a$..."})
+				.success,
+		).toBe(false);
+	});
+});
+
+describe("ArticleSchema — imported news source", () => {
+	const base = {
+		id: 1,
+		title: "T",
+		category: "C",
+		excerpt: "E",
+		date: "2026-11-30",
+	};
+
+	it("accepts a source name and an https link", () => {
+		const result = ArticleSchema.safeParse({
+			...base,
+			sourceName: "uainfo.org",
+			sourceUrl: "https://uainfo.org/blognews/1.html",
+		});
+		expect(result.success).toBe(true);
+	});
+
+	it("keeps own articles valid: the source fields are optional", () => {
+		expect(ArticleSchema.safeParse(base).success).toBe(true);
+	});
+
+	it.each([
+		"javascript:alert(1)",
+		"data:text/html,<script>1</script>",
+		"ftp://x.org/a",
+		"not a url",
+	])("rejects the source link %s (it becomes an href)", (sourceUrl) => {
+		expect(ArticleSchema.safeParse({...base, sourceUrl}).success).toBe(false);
+	});
+});

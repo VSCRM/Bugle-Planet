@@ -12,8 +12,18 @@
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const HAS_UPPER = /[A-Z]/;
+const HAS_LOWER = /[a-z]/;
 const HAS_DIGIT = /[0-9]/;
 const HAS_NON_ASCII = /[\u0080-\uFFFF]/;
+const HAS_WHITESPACE = /\s/;
+
+/**
+ * Password rules. They mirror the backend (PasswordRules.java), which enforces them for real:
+ * 8–72 characters, Latin letters/digits/symbols without spaces, an uppercase letter,
+ * a lowercase letter and a digit. 72 is the BCrypt limit (it reads the first 72 bytes).
+ */
+export const PASSWORD_MIN = 8;
+export const PASSWORD_MAX = 72;
 
 /** Returns a translation key or '' for a valid email address. */
 export function validateEmail(value: string): string {
@@ -34,9 +44,12 @@ export function validateNickname(value: string): string {
 /** Returns a translation key or '' for a password meeting all requirements. */
 export function validatePassword(value: string): string {
 	if (!value) return "required";
-	if (value.length < 6) return "minPassword";
+	if (value.length < PASSWORD_MIN) return "minPassword";
+	if (value.length > PASSWORD_MAX) return "maxPassword";
 	if (HAS_NON_ASCII.test(value)) return "latinOnly";
+	if (HAS_WHITESPACE.test(value)) return "noSpaces";
 	if (!HAS_UPPER.test(value)) return "passwordUpper";
+	if (!HAS_LOWER.test(value)) return "passwordLower";
 	if (!HAS_DIGIT.test(value)) return "passwordDigit";
 	return "";
 }
@@ -71,8 +84,8 @@ export function getPasswordStrength(value: string): PasswordStrength | null {
 	if (HAS_NON_ASCII.test(value)) return {level: "weak", labelKey: "weak"};
 
 	let score = 0;
-	if (value.length >= 6) score++;
-	if (value.length >= 10) score++;
+	if (value.length >= PASSWORD_MIN) score++;
+	if (value.length >= 12) score++;
 	if (HAS_UPPER.test(value)) score++;
 	if (HAS_DIGIT.test(value)) score++;
 	if (/[^a-zA-Z0-9]/.test(value)) score++;

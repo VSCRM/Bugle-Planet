@@ -32,9 +32,6 @@ export const CATEGORIES_BY_LOCALE: Record<Locale, readonly string[]> = {
 	en: CATEGORIES_EN,
 };
 
-/** @deprecated Use CATEGORIES_BY_LOCALE[locale] instead. */
-export const CATEGORIES: readonly string[] = CATEGORIES_UK;
-
 // ─── Ukrainian articles ───────────────────────────────────────────────────────
 
 const RAW_UK = [
@@ -440,6 +437,3 @@ export const MOCK_NEWS_BY_LOCALE: Record<Locale, Article[]> = {
 	uk: MOCK_NEWS_UK,
 	en: MOCK_NEWS_EN,
 };
-
-/** @deprecated Use MOCK_NEWS_BY_LOCALE.uk instead. */
-export const MOCK_NEWS: Article[] = MOCK_NEWS_UK;

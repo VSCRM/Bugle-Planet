@@ -1,5 +1,6 @@
 import {useState, type FormEvent} from "react";
-import {useNavigate, useLocation} from "react-router";
+import {useNavigate, useLocation, useSearchParams} from "react-router";
+import config from "../config";
 import {useAuth} from "./useAuth";
 import {useLocale} from "../i18n/LocaleContext";
 import {resolveAuthError} from "../utils/resolveAuthError";
@@ -14,6 +15,8 @@ export interface UseLoginFormResult {
 	setEmail: (v: string) => void;
 	setPassword: (v: string) => void;
 	setEmailError: (v: string) => void;
+	/** Sends the browser to the backend, which starts the Google OAuth2 handshake. */
+	handleGoogleLogin: () => void;
 	handleSubmit: (event: FormEvent<HTMLFormElement>) => Promise<void>;
 }
 
@@ -24,9 +27,13 @@ export function useLoginForm(): UseLoginFormResult {
 	const [email, setEmail] = useState<string>("");
 	const [password, setPassword] = useState<string>("");
 	const [emailError, setEmailError] = useState<string>("");
-	const [authError, setAuthError] = useState<string>("");
 	const navigate = useNavigate();
 	const location = useLocation();
+	const [searchParams] = useSearchParams();
+	// The backend redirects to /login?error=google when the Google handshake fails.
+	const [authError, setAuthError] = useState<string>(
+		searchParams.get("error") === "google" ? t.auth.googleFailed : "",
+	);
 
 	/** Route the user came from, or /profile as the default destination. */
 	const redirectTo =
@@ -52,6 +59,14 @@ export function useLoginForm(): UseLoginFormResult {
 		}
 	};
 
+	const handleGoogleLogin = (): void => {
+		if (config.USE_MOCK) {
+			setAuthError(t.auth.google_unavailable);
+			return;
+		}
+		window.location.assign(config.GOOGLE_LOGIN_URL);
+	};
+
 	return {
 		email,
 		password,
@@ -62,6 +77,7 @@ export function useLoginForm(): UseLoginFormResult {
 		setEmail,
 		setPassword,
 		setEmailError,
+		handleGoogleLogin,
 		handleSubmit,
 	};
 }

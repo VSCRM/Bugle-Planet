@@ -1,4 +1,4 @@
-import {useState, useEffect} from "react";
+import {useState} from "react";
 import {useNews} from "../../hooks/useNews";
 import {useSearch} from "../../hooks/useSearch";
 import {useSort} from "../../hooks/useSort";
@@ -23,9 +23,12 @@ export function HomePage(): React.ReactElement {
 	// Always use the locale-aware "All" sentinel — reset when language switches.
 	const allLabel = CATEGORIES_BY_LOCALE[locale][0] ?? t.home.allCategories;
 	const [activeCategory, setActiveCategory] = useState<string>(allLabel);
-	useEffect(() => {
+	const [labelOfCategory, setLabelOfCategory] = useState<string>(allLabel);
+	if (labelOfCategory !== allLabel) {
+		// The language changed: adjust the state while rendering instead of in an effect
+		setLabelOfCategory(allLabel);
 		setActiveCategory(allLabel);
-	}, [allLabel]);
+	}
 
 	const filtered = filterByCategory(results, activeCategory, locale);
 	const {sorted, order, toggleOrder} = useSort(filtered, "date");

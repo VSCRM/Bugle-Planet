@@ -101,3 +101,64 @@
 		gap: 8px;
 	}
 }
+
+.source {
+	margin-top: 28px;
+	padding-top: 16px;
+	border-top: 1px solid var(--color-border);
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px 20px;
+}
+
+.sourceName {
+	margin: 0;
+	font-family: var(--font-mono);
+	font-size: 13px;
+	color: var(--color-gray);
+}
+
+.sourceLink {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 10px 18px;
+	background: var(--color-dark);
+	color: var(--color-bg);
+	font-family: var(--font-mono);
+	font-size: 12px;
+	text-transform: uppercase;
+	text-decoration: none;
+	font-weight: 600;
+	transition: var(--transition-fast);
+}
+
+.sourceLink:hover,
+.sourceLink:focus-visible {
+	background: var(--color-accent);
+	color: var(--color-dark);
+}
+
+/* Picture with the photo credit in its lower-right corner */
+.hero {
+	position: relative;
+	margin: 0;
+}
+
+.credit {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	max-width: 80%;
+	padding: 4px 10px;
+	background: rgba(0, 0, 0, 0.65);
+	color: #fff;
+	font-family: var(--font-mono);
+	font-size: 11px;
+	text-align: right;
+}
+
+.body p {
+	white-space: pre-line;
+}
