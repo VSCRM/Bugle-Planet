@@ -151,20 +151,21 @@ text over HTTPS** — the server validates the rules and stores only a salted ha
 
 ### Public and account endpoints
 
-| Method | Path                                    | Auth | Body → response                                                                |
-| ------ | --------------------------------------- | :--: | ------------------------------------------------------------------------------ |
-| GET    | `/articles`                             |  —   | `Accept-Language: uk\|en` → `Article[]` (without `content`)                    |
-| GET    | `/articles/:id`                         |  —   | → `Article` (with `content`); 404 if unknown                                   |
-| POST   | `/auth/register`                        |  —   | `{email, password, nickname?}` → `{success, token, user}`                      |
-| POST   | `/auth/login`                           |  —   | `{email, password}` → `{success, token, user}`                                 |
-| GET    | `/auth/me`                              |  ✅  | → `user`                                                                       |
-| POST   | `/auth/forgot-password`                 |  —   | `{email}` → `{success, email, sent, devCode?}` (identical for unknown email)   |
-| POST   | `/auth/reset-password`                  |  —   | `{email, code, password}` → `{success, token, user}`                           |
-| PUT    | `/users/me`                             |  ✅  | `{nickname?, password?, currentPassword?, fullName?, avatarImageId?}` → `user` |
-| GET    | `/users/me/saved`                       |  ✅  | → `Article[]`                                                                  |
-| PUT    | `/users/me/saved/:id`                   |  ✅  | idempotent save → 204                                                          |
-| DELETE | `/users/me/saved/:id`                   |  ✅  | idempotent remove → 204                                                        |
-| GET    | `{backend}/oauth2/authorization/google` |  —   | starts Google sign-in; the backend redirects to `/oauth-callback#token=<jwt>`  |
+| Method | Path                                    | Auth | Body → response                                                                                     |
+| ------ | --------------------------------------- | :--: | --------------------------------------------------------------------------------------------------- |
+| GET    | `/articles`                             |  —   | `Accept-Language: uk\|en` → `Article[]` (without `content`)                                         |
+| GET    | `/articles/:id`                         |  —   | → `Article` (with `content`); 404 if unknown                                                        |
+| POST   | `/articles/:id/view`                    |  —   | reports an opening → 204; the token is optional and, if sent, the author and admins are not counted |
+| POST   | `/auth/register`                        |  —   | `{email, password, nickname?}` → `{success, token, user}`                                           |
+| POST   | `/auth/login`                           |  —   | `{email, password}` → `{success, token, user}`                                                      |
+| GET    | `/auth/me`                              |  ✅  | → `user`                                                                                            |
+| POST   | `/auth/forgot-password`                 |  —   | `{email}` → `{success, email, sent, devCode?}` (identical for unknown email)                        |
+| POST   | `/auth/reset-password`                  |  —   | `{email, code, password}` → `{success, token, user}`                                                |
+| PUT    | `/users/me`                             |  ✅  | `{nickname?, password?, currentPassword?, fullName?, avatarImageId?}` → `user`                      |
+| GET    | `/users/me/saved`                       |  ✅  | → `Article[]`                                                                                       |
+| PUT    | `/users/me/saved/:id`                   |  ✅  | idempotent save → 204                                                                               |
+| DELETE | `/users/me/saved/:id`                   |  ✅  | idempotent remove → 204                                                                             |
+| GET    | `{backend}/oauth2/authorization/google` |  —   | starts Google sign-in; the backend redirects to `/oauth-callback#token=<jwt>`                       |
 
 ### Journalist and admin endpoints
 
@@ -381,7 +382,7 @@ headers.)
 
 ## Testing
 
-**55 test files · 571 tests** — run with `npm test`.
+**55 test files · 573 tests** — run with `npm test`.
 
 | Area                                | What is covered                                                                                                           |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |

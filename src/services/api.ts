@@ -28,7 +28,11 @@ import {storage} from "./storage";
 /** Fired on `window` when the backend rejects the stored token. */
 export const UNAUTHORIZED_EVENT = "bp:unauthorized";
 
-/** Routes that require the JWT. Everything else is public (see the backend SecurityConfig). */
+/**
+ * Routes that require the JWT. Everything else is public (see the backend SecurityConfig).
+ * The one exception is `POST /articles/:id/view`: public, but the token is sent when there is one,
+ * so the backend can leave the author's and administrators' openings out of the counter.
+ */
 function needsToken(url: string | undefined): boolean {
 	return (
 		!!url &&
@@ -36,7 +40,8 @@ function needsToken(url: string | undefined): boolean {
 			url === "/auth/me" ||
 			url.startsWith("/journalist/") ||
 			url === "/images" ||
-			url.startsWith("/admin/"))
+			url.startsWith("/admin/") ||
+			/^\/articles\/\d+\/view$/.test(url))
 	);
 }
 

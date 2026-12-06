@@ -229,33 +229,47 @@ describe("journalist", () => {
 });
 
 describe("views", () => {
+	/** What the article page does: report the opening, then read the article. */
+	async function open(id: number) {
+		await newsService.countView(id);
+		return newsService.getById(String(id), undefined, "uk");
+	}
+
 	it("count an article once per browser session", async () => {
 		await loginAs(OLENA);
 		const created = await journalistService.create(INPUT);
 		await loginAs(IVAN); // another person reads it (the author's own openings are not counted)
 
-		await newsService.getById(String(created.id), undefined, "uk");
+		await open(created.id);
+		await open(created.id);
+		const article = await open(created.id);
+		expect(article?.views).toBe(1);
+
+		sessionStorage.clear(); // a new session
+		expect((await open(created.id))?.views).toBe(2);
+	});
+
+	it("are not changed by reading the article alone", async () => {
+		await loginAs(OLENA);
+		const created = await journalistService.create(INPUT);
+		await loginAs(IVAN);
+
 		await newsService.getById(String(created.id), undefined, "uk");
 		const article = await newsService.getById(
 			String(created.id),
 			undefined,
 			"uk",
 		);
-		expect(article?.views).toBe(1);
-
-		sessionStorage.clear(); // a new session
-		expect(
-			(await newsService.getById(String(created.id), undefined, "uk"))?.views,
-		).toBe(2);
+		expect(article?.views).toBe(0);
 	});
 
 	it("do not count the author's own openings or an administrator's", async () => {
 		await loginAs(OLENA);
 		const created = await journalistService.create(INPUT);
-		await newsService.getById(String(created.id), undefined, "uk");
+		await open(created.id);
 		sessionStorage.clear();
 		await loginAs(ADMIN);
-		await newsService.getById(String(created.id), undefined, "uk");
+		await open(created.id);
 		sessionStorage.clear();
 		await loginAs(OLENA);
 		const row = (await journalistService.listMine()).find(
@@ -268,7 +282,7 @@ describe("views", () => {
 		await loginAs(OLENA);
 		const created = await journalistService.create(INPUT);
 		await loginAs(IVAN);
-		await newsService.getById(String(created.id), undefined, "uk");
+		await open(created.id);
 		await loginAs(OLENA);
 		const row = (await journalistService.listMine()).find(
 			(a) => a.id === created.id,

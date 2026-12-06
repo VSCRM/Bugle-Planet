@@ -55,6 +55,14 @@ describe("api request interceptor", () => {
 		expect(sent?.headers.has("Authorization")).toBe(false);
 	});
 
+	it("sends the token to the view-counting route, but not to reading the article", async () => {
+		storage.setToken("jwt-1");
+		await api.post("/articles/7/view");
+		expect(sent?.headers.get("Authorization")).toBe("Bearer jwt-1");
+		await api.get("/articles/7");
+		expect(sent?.headers.has("Authorization")).toBe(false);
+	});
+
 	it("sends no Authorization header when there is no token", async () => {
 		await api.get("/users/me/saved");
 		expect(sent?.headers.has("Authorization")).toBe(false);

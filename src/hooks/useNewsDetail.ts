@@ -44,6 +44,8 @@ export function useNewsDetail(): UseNewsDetailResult {
 			try {
 				setLoading(true);
 				setError(null);
+				// The reader opened the article: reported on its own so the server can tell who is looking.
+				void newsService.countView(Number(id));
 				const data = await newsService.getById(
 					Number(id),
 					controller.signal,
