@@ -7,14 +7,7 @@ import {SourceLink} from "./SourceLink";
 import {ArticleLayout} from "../../components/ArticleLayout/ArticleLayout";
 import {useLocale} from "../../i18n/LocaleContext";
 import styles from "./NewsDetailPage.module.css";
-
-/** Paragraphs are separated by an empty line; a single line break stays inside the paragraph (see CSS). */
-function paragraphsOf(content: string | undefined): string[] {
-	return (content ?? "")
-		.split(/\n\s*\n/)
-		.map((p) => p.trim())
-		.filter((p) => p.length > 0);
-}
+import {ArticleBody} from "./ArticleBody";
 
 export function NewsDetailPage(): React.ReactElement {
 	const {article, loading, error, isSaved, handleSave} = useNewsDetail();
@@ -56,9 +49,7 @@ export function NewsDetailPage(): React.ReactElement {
 
 			<div className={styles.body}>
 				<p className={styles.lead}>{article.excerpt}</p>
-				{paragraphsOf(article.content).map((paragraph, index) => (
-					<p key={index}>{paragraph}</p>
-				))}
+				<ArticleBody content={article.content} />
 			</div>
 
 			<SourceLink name={article.sourceName} url={article.sourceUrl} />

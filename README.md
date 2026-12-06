@@ -44,28 +44,28 @@ A bilingual (Ukrainian / English) local news portal for Kalush, Ivano-Frankivsk 
 ## Contents
 
 - [Bugle Planet](#bugle-planet)
-  - [Contents](#contents)
-  - [Features](#features)
-  - [Quick start](#quick-start)
-  - [Configuration](#configuration)
-  - [Backend API contract](#backend-api-contract)
-    - [Public and account endpoints](#public-and-account-endpoints)
-    - [Journalist and admin endpoints](#journalist-and-admin-endpoints)
-    - [Conventions](#conventions)
-  - [Roles and pages](#roles-and-pages)
-  - [Images: upload, crop, resize](#images-upload-crop-resize)
-  - [Architecture](#architecture)
-  - [Internationalisation](#internationalisation)
-  - [Runtime validation (Zod)](#runtime-validation-zod)
-  - [Security](#security)
-  - [Performance and accessibility](#performance-and-accessibility)
-  - [Testing](#testing)
-  - [Code quality](#code-quality)
-  - [Project structure](#project-structure)
-    - [Folder map](#folder-map)
-    - [Full tree](#full-tree)
-  - [Deployment (GitHub Pages)](#deployment-github-pages)
-  - [License](#license)
+	- [Contents](#contents)
+	- [Features](#features)
+	- [Quick start](#quick-start)
+	- [Configuration](#configuration)
+	- [Backend API contract](#backend-api-contract)
+		- [Public and account endpoints](#public-and-account-endpoints)
+		- [Journalist and admin endpoints](#journalist-and-admin-endpoints)
+		- [Conventions](#conventions)
+	- [Roles and pages](#roles-and-pages)
+	- [Images: upload, crop, resize](#images-upload-crop-resize)
+	- [Architecture](#architecture)
+	- [Internationalisation](#internationalisation)
+	- [Runtime validation (Zod)](#runtime-validation-zod)
+	- [Security](#security)
+	- [Performance and accessibility](#performance-and-accessibility)
+	- [Testing](#testing)
+	- [Code quality](#code-quality)
+	- [Project structure](#project-structure)
+		- [Folder map](#folder-map)
+		- [Full tree](#full-tree)
+	- [Deployment (GitHub Pages)](#deployment-github-pages)
+	- [License](#license)
 
 ---
 
@@ -382,7 +382,7 @@ headers.)
 
 ## Testing
 
-**55 test files · 573 tests** — run with `npm test`.
+**55 test files · 581 tests** — run with `npm test`.
 
 | Area                                | What is covered                                                                                                           |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |

@@ -320,7 +320,8 @@ export const en = {
 		excerptLabel: "Short summary",
 		excerptHint: "Two or three sentences shown on the cards.",
 		contentLabel: "Text",
-		contentHint: "Separate paragraphs with an empty line.",
+		contentHint:
+			'Separate paragraphs with an empty line. Formatting: ## Heading, **bold**, *italic*, lines starting with "- " make a list.',
 		imageLabel: "Picture",
 		imageChoose: "Choose a picture",
 		imageChange: "Change picture",
@@ -696,7 +697,8 @@ export const uk: typeof en = {
 		excerptLabel: "Короткий опис",
 		excerptHint: "Два-три речення, що показуються на картках.",
 		contentLabel: "Текст",
-		contentHint: "Абзаци розділяйте порожнім рядком.",
+		contentHint:
+			"Абзаци розділяйте порожнім рядком. Розмітка: ## Підзаголовок, **жирний**, *курсив*, рядки з «- » — список.",
 		imageLabel: "Зображення",
 		imageChoose: "Обрати зображення",
 		imageChange: "Замінити зображення",
