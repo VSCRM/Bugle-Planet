@@ -13,15 +13,26 @@
 	margin-bottom: 5px;
 }
 
+/* One height and one text position for every input and select, so a row of fields lines up */
 .input {
+	display: block;
 	width: 100%;
-	padding: 12px;
+	min-height: var(--min-touch-target);
+	padding: 0 12px;
 	border: var(--border-std);
 	background: var(--color-bg);
 	font-family: var(--font-mono);
 	font-size: 13px;
+	line-height: 1.4;
+	text-align: left;
+	color: var(--color-dark);
 	outline: none;
 	transition: var(--transition-fast);
+}
+
+/* A text area is not one line high: its text starts at the top with the padding of a box */
+textarea.input {
+	padding: 12px;
 }
 
 .input:focus {
@@ -34,9 +45,15 @@
 
 .errorMsg {
 	color: var(--color-error);
-	font-size: 11px;
-	margin-top: 4px;
+	font-family: var(--font-mono);
+	font-size: 20px;
+	font-weight: 600;
+	line-height: 1.4;
+	margin: 15px 0 13px;
 	display: block;
+	text-align: center;
+	width: 100%;
+	overflow-wrap: anywhere;
 }
 
 /* The border belongs to the wrapper (not to the input and the button separately), so the
@@ -157,4 +174,17 @@
 .googleBtn:disabled {
 	opacity: 0.5;
 	cursor: not-allowed;
+}
+
+.formError {
+	color: var(--color-error);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	width: 100%;
+	font-size: 20px;
+	font-weight: 600;
+	margin: 30px 0;
+	overflow-wrap: anywhere;
 }

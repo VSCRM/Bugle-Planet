@@ -3,27 +3,44 @@
 	bottom: 28px;
 	right: 28px;
 	z-index: 9999;
-	display: flex;
+	/* icon | text | close button: the text is centred between two columns of the same width */
+	display: grid;
+	grid-template-columns: 24px minmax(0, 1fr) 24px;
 	align-items: center;
 	gap: 10px;
-	padding: 14px 18px;
+	box-sizing: border-box;
+	padding: 14px 14px;
+	text-align: center;
 	background: var(--color-dark);
 	color: var(--color-bg);
 	border: 2px solid var(--color-accent);
 	box-shadow: 6px 6px 0 var(--color-accent);
 	font-family: var(--font-mono);
 	font-size: 13px;
-	max-width: 340px;
+	/* One width in both languages; a long text wraps inside it */
+	width: min(340px, calc(100vw - 32px));
 	animation: slideIn 0.3s ease;
 }
 
 .icon {
+	justify-self: center;
 	color: var(--color-accent);
-	flex-shrink: 0;
+}
+
+.text {
+	overflow-wrap: anywhere;
+}
+
+.spacer {
+	display: block;
 }
 
 .closeBtn {
-	margin-left: auto;
+	/* The global button rule asks for 44 x 44; here the column is 24 px wide */
+	min-width: 0;
+	min-height: 0;
+	width: 24px;
+	height: 24px;
 	background: none;
 	border: none;
 	color: var(--color-bg);
@@ -31,9 +48,9 @@
 	padding: 0;
 	display: flex;
 	align-items: center;
+	justify-content: center;
 	opacity: 0.7;
 	transition: var(--transition-fast);
-	flex-shrink: 0;
 }
 
 .closeBtn:hover {
@@ -45,8 +62,16 @@
 	box-shadow: 6px 6px 0 var(--color-error);
 }
 
+/* The dark red of the border is nearly invisible on the dark toast, so the icon is lighter */
 .toastError .icon {
-	color: var(--color-error);
+	color: #ff8a80;
+}
+
+@media (max-width: 400px) {
+	.toast {
+		right: 16px;
+		bottom: 16px;
+	}
 }
 
 @keyframes slideIn {

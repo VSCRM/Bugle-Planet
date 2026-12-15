@@ -1,0 +1,34 @@
+/*
+ * Flex-based card grid.
+ * Every card has the same width (1 / 2 / 3 columns depending on viewport),
+ * and an incomplete last row is centered under the rows above it:
+ *   • 1 leftover card  → centered in the middle column
+ *   • 2 leftover cards → centered as a pair relative to the 3 cards above
+ */
+.grid {
+	--gap: 24px;
+	--cols: 3;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: stretch;
+	gap: var(--gap);
+}
+
+.grid > * {
+	flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
+	min-width: 0;
+	box-sizing: border-box;
+}
+
+@media (max-width: 1000px) {
+	.grid {
+		--cols: 2;
+	}
+}
+
+@media (max-width: 640px) {
+	.grid {
+		--cols: 1;
+	}
+}

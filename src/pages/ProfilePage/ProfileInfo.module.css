@@ -59,7 +59,7 @@
 	align-items: center;
 	justify-content: center;
 	gap: 6px;
-	min-width: 160px;
+	width: 160px; /* fixed: the label length of a language must not change it */
 	min-height: 40px;
 	padding: 9px 18px;
 	background: none;

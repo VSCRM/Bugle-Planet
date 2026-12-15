@@ -21,7 +21,10 @@
 }
 
 .btn {
-	padding: 10px 20px;
+	box-sizing: border-box;
+	width: 10.5rem; /* Save and Cancel: one size in both languages */
+	justify-content: center;
+	padding: 10px 8px;
 	border: var(--border-std);
 	cursor: pointer;
 	font-family: var(--font-mono);

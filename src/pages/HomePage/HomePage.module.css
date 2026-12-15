@@ -1,14 +1,85 @@
+/*
+ * Shared two-column layout of the filter area:
+ *   [ search field ............ ] [ date  ]
+ *   [ categories (centered) ... ] [ sort  ]
+ * The right column has one fixed width (--side-w), so the date input and the
+ * sort button are the same size and sit exactly one under the other, and the
+ * categories block is exactly as wide as the search field.
+ */
 .toolbar {
+	--side-w: 150px;
 	display: flex;
 	align-items: center;
 	gap: 12px;
-	margin-bottom: 24px;
+	margin-bottom: 16px;
 }
 
-.grid {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-	gap: 24px;
+.searchWrap {
+	position: relative;
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.searchInput {
+	width: 100%;
+	box-sizing: border-box;
+	padding: 10px 14px;
+	border: var(--border-std);
+	background: var(--color-white);
+	font-family: var(--font-mono);
+	font-size: 14px;
+}
+
+/* Reset button lives inside the search field so the layout never shifts. */
+.clearBtn {
+	position: absolute;
+	right: 6px;
+	top: 50%;
+	transform: translateY(-50%);
+	padding: 4px 10px;
+	border: 1px solid var(--color-dark);
+	background: var(--color-white);
+	cursor: pointer;
+	font-family: var(--font-mono);
+	font-size: 11px;
+	text-transform: uppercase;
+}
+
+.clearBtn:hover {
+	background: var(--color-accent);
+}
+
+.dateInput {
+	flex: 0 0 var(--side-w);
+	width: var(--side-w);
+	box-sizing: border-box;
+	padding: 10px 12px;
+	border: var(--border-std);
+	background: var(--color-white);
+	font-family: var(--font-mono);
+	font-size: 13px;
+	color: var(--color-dark);
+}
+
+/* Category chips (centered under the search field) + sort button (under the date). */
+.filtersRow {
+	--side-w: 150px;
+	--sort-control-width: var(--side-w);
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	margin-bottom: 12px;
+}
+
+@media (max-width: 800px) {
+	.filtersRow {
+		flex-wrap: wrap;
+	}
+
+	.filtersRow > nav {
+		flex: 1 1 100%;
+		order: 2;
+	}
 }
 
 .loader {

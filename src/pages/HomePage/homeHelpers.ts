@@ -21,3 +21,15 @@ export function filterByCategory(
 	if (category === allLabel) return articles;
 	return articles.filter((a) => a.category === category);
 }
+
+/**
+ * Picks the articles for the top-stories slider: the `limit` newest ones
+ * (7 by default), newest first. Neither the original list nor its order is
+ * touched.
+ */
+export function pickTopStories(articles: Article[], limit = 7): Article[] {
+	const time = (a: Article): number =>
+		Date.parse(a.publishedAt ?? `${a.date}T00:00:00Z`) || 0;
+
+	return [...articles].sort((a, b) => time(b) - time(a)).slice(0, limit);
+}

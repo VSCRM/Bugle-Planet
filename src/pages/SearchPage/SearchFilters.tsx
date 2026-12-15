@@ -37,6 +37,14 @@ export function SearchFilters({
 					maxLength={200}
 					autoComplete="off"
 				/>
+				{hasFilters && (
+					<button
+						type="button"
+						className={styles.clearBtn}
+						onClick={clearFilters}>
+						<X size={14} aria-hidden="true" /> {t.search.resetFilters}
+					</button>
+				)}
 			</div>
 
 			<input
@@ -51,12 +59,6 @@ export function SearchFilters({
 				}
 				aria-label={t.search.dateLabel}
 			/>
-
-			{hasFilters && (
-				<button className={styles.clearBtn} onClick={clearFilters}>
-					<X size={14} aria-hidden="true" /> {t.search.resetFilters}
-				</button>
-			)}
 		</>
 	);
 }

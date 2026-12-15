@@ -409,3 +409,38 @@ describe("AdminPage — news moderation", () => {
 		expect(screen.getByText("Старий матеріал")).toBeInTheDocument();
 	});
 });
+
+/** Every table has one <col> per column, so its widths do not depend on the words of a language. */
+function expectFixedColumns(table: HTMLElement): void {
+	const headerCells = table.querySelectorAll("thead tr:first-child th").length;
+	expect(headerCells).toBeGreaterThan(0);
+	expect(table.querySelectorAll("colgroup > col")).toHaveLength(headerCells);
+}
+
+describe("AdminPage — fixed columns", () => {
+	it("users table", async () => {
+		renderAdmin();
+		expectFixedColumns(await screen.findByRole("table"));
+	});
+
+	it("news table", async () => {
+		renderAdmin();
+		fireEvent.click(screen.getByRole("tab", {name: "Новини"}));
+		await screen.findByText("Старий матеріал");
+		expectFixedColumns(screen.getByRole("table"));
+	});
+
+	it("journalist table, and the table of headlines that opens inside it", async () => {
+		renderAdmin();
+		fireEvent.click(screen.getByRole("tab", {name: "Журналісти"}));
+		await screen.findByText("Журналістів: 2 · Новин: 2 · Переглядів: 12");
+		expectFixedColumns(screen.getAllByRole("table")[0] as HTMLElement);
+
+		fireEvent.click(
+			screen.getByRole("button", {name: /Показати заголовки: Олена Петренко/}),
+		);
+		const tables = screen.getAllByRole("table");
+		expect(tables).toHaveLength(2);
+		expectFixedColumns(tables[1] as HTMLElement);
+	});
+});

@@ -22,13 +22,10 @@ const ARTICLES_KEY = "bp_custom_articles";
 const VIEWS_KEY = "bp_views";
 const HIDDEN_KEY = "bp_hidden_articles";
 const SEED_ARTICLES_KEY = "bp_seed_articles_v1";
-/** v2: the invented view numbers of the first demo seed are removed, and the demo news get a picture. */
+/** v2: the invented view numbers of the first demo seed are removed. */
 const SEED_FIX_KEY = "bp_seed_articles_v2";
-const SEED_IMAGES: Record<number, string> = {
-	1000: "https://images.unsplash.com/photo-1519331379826-f10be5486c6f?w=800",
-	1001: "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800",
-	1002: "https://images.unsplash.com/photo-1459411552884-841db9b3cc2a?w=800",
-};
+/** Ids of the news of the first demo seed. */
+const SEED_IDS = [1000, 1001, 1002];
 /** Ids of the 16 built-in demo articles are 1…16; journalists' articles start here. */
 const FIRST_CUSTOM_ID = 1000;
 
@@ -99,13 +96,9 @@ export function hideBuiltInArticle(id: number): void {
 	);
 }
 
-function hoursAgo(hours: number): string {
-	return new Date(Date.now() - hours * 3_600_000).toISOString();
-}
-
 /**
- * A few demo news (with a picture, and with no views yet) written by the first (and second) demo
- * journalist, so the tables are not empty.
+ * A few demo news (with no views yet) written by the first (and second) demo journalist, so the tables
+ * are not empty. A picture is never added here: only the one a journalist chose is shown.
  * Runs once, and only when at least one demo journalist is configured.
  *
  * @param journalists - emails of the demo journalists, from the environment
@@ -119,60 +112,18 @@ export function seedDemoArticles(journalists: readonly string[]): void {
 	}
 	localStorage.setItem(SEED_ARTICLES_KEY, "1");
 	localStorage.setItem(SEED_FIX_KEY, "1");
-	const second = journalists[1] ?? first;
 
-	const demo: CustomArticle[] = [
-		{
-			id: 1000,
-			image: SEED_IMAGES[1000],
-			title: "У Калуші відкрили оновлений сквер біля міської ради",
-			category: "Місто",
-			excerpt:
-				"Після реконструкції у сквері з'явилися нові лави, освітлення та дитячий майданчик.",
-			content:
-				"Роботи тривали пів року. Мешканці вже можуть користуватися оновленою зоною відпочинку.\n\nКомунальники обіцяють додатково висадити понад сто дерев навесні.",
-			publishedAt: hoursAgo(3),
-			authorUsername: first,
-		},
-		{
-			id: 1001,
-			image: SEED_IMAGES[1001],
-			title: "Калуські футболісти здобули перемогу в обласному турнірі",
-			category: "Спорт",
-			excerpt:
-				"Фінальний матч завершився з рахунком 3:1 на користь господарів поля.",
-			content:
-				"Команда провела сильний другий тайм і закріпила результат двома швидкими голами.\n\nНаступний матч відбудеться вже наступної неділі.",
-			publishedAt: hoursAgo(26),
-			authorUsername: first,
-		},
-		{
-			id: 1002,
-			image: SEED_IMAGES[1002],
-			title: "Бібліотека запрошує на зустріч із місцевими письменниками",
-			category: "Культура",
-			excerpt: "Вечір відбудеться в п'ятницю, вхід вільний для всіх охочих.",
-			content:
-				"Гості розкажуть про нові книжки та відповідять на запитання читачів.",
-			publishedAt: hoursAgo(50),
-			authorUsername: second,
-		},
-	];
+	const demo: CustomArticle[] = [];
 
 	// No invented numbers: every view in the tables is a real opening by a reader
 	writeArticles(demo);
 }
 
-/** Demo data created by the first version: drop the invented views and add the pictures. */
+/** Demo data created by the first version: drop the invented views. */
 function migrateSeed(): void {
 	if (localStorage.getItem(SEED_FIX_KEY)) return;
 	localStorage.setItem(SEED_FIX_KEY, "1");
 	const views = readJson(VIEWS_KEY, ViewsSchema, {});
-	for (const id of Object.keys(SEED_IMAGES)) delete views[id];
+	for (const id of SEED_IDS) delete views[String(id)];
 	localStorage.setItem(VIEWS_KEY, JSON.stringify(views));
-	writeArticles(
-		listCustomArticles().map((a) =>
-			SEED_IMAGES[a.id] && !a.image ? {...a, image: SEED_IMAGES[a.id]} : a,
-		),
-	);
 }

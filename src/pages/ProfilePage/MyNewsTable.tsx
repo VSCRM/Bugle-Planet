@@ -68,6 +68,13 @@ export function MyNewsTable(): React.ReactElement {
 			{articles.length > 0 && (
 				<div className={styles.scroll}>
 					<table className={styles.table}>
+						<colgroup>
+							<col className={styles.colNum} />
+							<col />
+							<col className={styles.colDate} />
+							<col className={styles.colViews} />
+							<col className={styles.colActions} />
+						</colgroup>
 						<thead>
 							<tr>
 								<th scope="col">{t.journalist.colNum}</th>

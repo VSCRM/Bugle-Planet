@@ -30,13 +30,15 @@ export function NewsCard({
 				<CardImage src={article.image} alt={article.title} />
 				<CardMeta category={article.category} date={article.date} />
 				<CardTitle title={article.title} size={featured ? "32px" : "20px"} />
-				<p className={styles.excerpt}>{article.excerpt}</p>
+				<div className={styles.body}>
+					<p className={styles.excerpt}>{article.excerpt}</p>
+					{article.sourceName && (
+						<p className={styles.source}>↗ {article.sourceName}</p>
+					)}
+				</div>
 				<div className={styles.byline}>
 					<AuthorBadge name={article.author} avatar={article.authorAvatar} />
 				</div>
-				{article.sourceName && (
-					<p className={styles.source}>↗ {article.sourceName}</p>
-				)}
 			</Link>
 			<CardActions isSaved={isSaved} onSave={handleSave} />
 		</article>

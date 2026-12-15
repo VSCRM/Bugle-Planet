@@ -4,7 +4,7 @@
 	padding: 16px;
 	display: flex;
 	flex-direction: column;
-	height: 100%;
+	align-self: stretch;
 	transition:
 		transform 0.15s ease,
 		box-shadow 0.15s ease;
@@ -47,8 +47,11 @@
 
 .meta {
 	display: flex;
+	flex-wrap: nowrap;
 	align-items: center;
+	justify-content: space-between;
 	gap: 12px;
+	min-height: 24px;
 	margin-bottom: 8px;
 	font-size: 12px;
 	color: var(--color-gray);
@@ -56,16 +59,26 @@
 
 .clockItem {
 	display: flex;
+	flex: 0 0 auto;
 	align-items: center;
 	gap: 4px;
+	white-space: nowrap;
+}
+
+.clockItem svg {
+	flex-shrink: 0;
 }
 
 .title {
 	margin: 12px 0;
 }
 
+.body {
+	flex: 1 0 auto;
+}
+
 .excerpt {
-	flex-grow: 1;
+	margin: 0;
 	font-size: 14px;
 	color: var(--color-gray);
 }
@@ -86,6 +99,10 @@
 .btnSave {
 	display: inline-flex;
 	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 150px; /* "Save" / "Saved" / "Зберегти" / "Збережено" fit in the same box */
+	white-space: nowrap;
 	gap: 8px;
 	padding: 9px 16px;
 	background: var(--color-dark);
@@ -116,7 +133,8 @@
 }
 
 .cardLink {
-	display: block;
+	display: flex;
+	flex-direction: column;
 	text-decoration: none;
 	color: inherit;
 	flex: 1;
@@ -135,4 +153,5 @@
 
 .byline {
 	margin-top: 12px;
+	min-height: 24px;
 }

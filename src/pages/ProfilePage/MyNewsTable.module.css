@@ -28,7 +28,25 @@
 	width: 100%;
 	border-collapse: collapse;
 	font-size: 14px;
-	min-width: 560px;
+	/* Fixed layout: the columns keep their width in both languages (see <colgroup>) */
+	table-layout: fixed;
+	min-width: 640px;
+}
+
+.colNum {
+	width: 3.5rem;
+}
+
+.colDate {
+	width: 11.5rem;
+}
+
+.colViews {
+	width: 7.5rem;
+}
+
+.colActions {
+	width: 7rem;
 }
 
 .table th,
@@ -37,6 +55,7 @@
 	padding: 10px 12px;
 	border-bottom: 1px solid var(--color-border);
 	vertical-align: middle;
+	overflow-wrap: anywhere;
 }
 
 .table th {
@@ -134,6 +153,8 @@
 	font-family: var(--font-mono);
 	font-size: 13px;
 	color: var(--color-gray);
+	text-align: center;
+	overflow-wrap: anywhere;
 }
 
 .error {

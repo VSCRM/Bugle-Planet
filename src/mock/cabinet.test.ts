@@ -383,6 +383,14 @@ describe("admin", () => {
 	});
 
 	it("builds the per-journalist statistics", async () => {
+		// Count relative to what is there before: the demo seed is optional
+		await loginAs(ADMIN);
+		const before = await adminService.journalistStats();
+		const olenaBefore =
+			before.find((j) => j.email === OLENA.email)?.newsCount ?? 0;
+		const ivanBefore =
+			before.find((j) => j.email === IVAN.email)?.newsCount ?? 0;
+
 		await loginAs(OLENA);
 		const first = await journalistService.create({
 			...INPUT,
@@ -396,16 +404,15 @@ describe("admin", () => {
 		const olena = stats.find((j) => j.email === OLENA.email);
 		const ivan = stats.find((j) => j.email === IVAN.email);
 
-		// demo seed: Olena 2 articles, Ivan 1; plus the two just created
 		expect(olena?.fullName).toBe("Олена Петренко");
-		expect(olena?.newsCount).toBe(4);
-		expect(olena?.articles).toHaveLength(4);
+		expect(olena?.newsCount).toBe(olenaBefore + 2);
+		expect(olena?.articles).toHaveLength(olenaBefore + 2);
 		expect(olena?.totalViews).toBe(
 			olena?.articles.reduce((sum, a) => sum + a.views, 0),
 		);
 		// no invented views: nobody has read these news yet, so the count is really zero
 		expect(olena?.totalViews).toBe(0);
-		expect(ivan?.newsCount).toBe(1);
+		expect(ivan?.newsCount).toBe(ivanBefore);
 		expect(stats.every((j) => j.email !== ADMIN.email)).toBe(true);
 		// the most productive journalist is first
 		expect(stats[0]?.email).toBe(OLENA.email);
@@ -428,9 +435,15 @@ describe("admin", () => {
 	});
 
 	it("the moderation list contains every visible news item with its author", async () => {
+		await loginAs(OLENA);
+		const created = await journalistService.create(INPUT);
+
 		await loginAs(ADMIN);
 		const list = await adminService.listArticles();
-		expect(list.length).toBeGreaterThanOrEqual(16 + 3);
-		expect(list.find((a) => a.id === 1000)?.authorName).toBe("Олена Петренко");
+		// the 16 built-in news items plus the one just published (and any demo seed)
+		expect(list.length).toBeGreaterThanOrEqual(16 + 1);
+		expect(list.find((a) => a.id === created.id)?.authorName).toBe(
+			"Олена Петренко",
+		);
 	});
 });

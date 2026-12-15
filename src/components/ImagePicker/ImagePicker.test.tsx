@@ -68,3 +68,25 @@ describe("ImagePicker", () => {
 		expect(screen.getByLabelText("Choose")).toBeDisabled();
 	});
 });
+
+describe("ImagePicker placeholder", () => {
+	it("shows the placeholder of a news picture while none is chosen", () => {
+		render(<ImagePicker {...props} onPick={vi.fn()} />);
+		expect(screen.getByTestId("image-placeholder")).toBeInTheDocument();
+	});
+
+	it("shows no placeholder for an avatar, and none once a picture is chosen", () => {
+		const {rerender} = render(
+			<ImagePicker {...props} shape="round" onPick={vi.fn()} />,
+		);
+		expect(screen.queryByTestId("image-placeholder")).toBeNull();
+		rerender(
+			<ImagePicker
+				{...props}
+				preview="data:image/png;base64,AAAA"
+				onPick={vi.fn()}
+			/>,
+		);
+		expect(screen.queryByTestId("image-placeholder")).toBeNull();
+	});
+});

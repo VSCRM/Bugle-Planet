@@ -16,6 +16,7 @@ A bilingual (Ukrainian / English) local news portal for Kalush, Ivano-Frankivsk 
 <a href="https://nodejs.org"><img src="https://img.shields.io/badge/Node.js-20.19%2B-339933.svg" alt="Node.js"></a>
 <a href="https://axios-http.com"><img src="https://img.shields.io/badge/Axios-1-5a29e4.svg" alt="Axios"></a>
 <a href="https://zod.dev"><img src="https://img.shields.io/badge/Zod-4-3e67b1.svg" alt="Zod"></a>
+<a href="https://tiptap.dev"><img src="https://img.shields.io/badge/Tiptap-3-0d0d0d.svg" alt="Tiptap"></a>
 <a href="https://lucide.dev"><img src="https://img.shields.io/badge/Lucide-1-f56565.svg" alt="Lucide"></a>
 <a href="https://fonts.google.com"><img src="https://img.shields.io/badge/Google_Fonts-Playfair_Merriweather-4285f4.svg" alt="Google Fonts"></a>
 <a href="https://www.npmjs.com/package/bcrypt-ts"><img src="https://img.shields.io/badge/bcrypt--ts-8-555555.svg" alt="bcrypt-ts"></a>
@@ -44,28 +45,29 @@ A bilingual (Ukrainian / English) local news portal for Kalush, Ivano-Frankivsk 
 ## Contents
 
 - [Bugle Planet](#bugle-planet)
-	- [Contents](#contents)
-	- [Features](#features)
-	- [Quick start](#quick-start)
-	- [Configuration](#configuration)
-	- [Backend API contract](#backend-api-contract)
-		- [Public and account endpoints](#public-and-account-endpoints)
-		- [Journalist and admin endpoints](#journalist-and-admin-endpoints)
-		- [Conventions](#conventions)
-	- [Roles and pages](#roles-and-pages)
-	- [Images: upload, crop, resize](#images-upload-crop-resize)
-	- [Architecture](#architecture)
-	- [Internationalisation](#internationalisation)
-	- [Runtime validation (Zod)](#runtime-validation-zod)
-	- [Security](#security)
-	- [Performance and accessibility](#performance-and-accessibility)
-	- [Testing](#testing)
-	- [Code quality](#code-quality)
-	- [Project structure](#project-structure)
-		- [Folder map](#folder-map)
-		- [Full tree](#full-tree)
-	- [Deployment (GitHub Pages)](#deployment-github-pages)
-	- [License](#license)
+  - [Contents](#contents)
+  - [Features](#features)
+  - [Quick start](#quick-start)
+  - [Configuration](#configuration)
+  - [Backend API contract](#backend-api-contract)
+    - [Public and account endpoints](#public-and-account-endpoints)
+    - [Journalist and admin endpoints](#journalist-and-admin-endpoints)
+    - [Conventions](#conventions)
+  - [Roles and pages](#roles-and-pages)
+  - [Images: upload, crop, resize](#images-upload-crop-resize)
+  - [Top-stories slider](#top-stories-slider)
+  - [Architecture](#architecture)
+  - [Internationalisation](#internationalisation)
+  - [Runtime validation (Zod)](#runtime-validation-zod)
+  - [Security](#security)
+  - [Performance and accessibility](#performance-and-accessibility)
+  - [Testing](#testing)
+  - [Code quality](#code-quality)
+  - [Project structure](#project-structure)
+    - [Folder map](#folder-map)
+    - [Full tree](#full-tree)
+  - [Deployment (GitHub Pages)](#deployment-github-pages)
+  - [License](#license)
 
 ---
 
@@ -73,10 +75,15 @@ A bilingual (Ukrainian / English) local news portal for Kalush, Ivano-Frankivsk 
 
 - **News** — card grid, category filter, sorting by date, full-text and date-range search, article page with
   optimistic "save" and a pending-save that survives the redirect to the login page.
+- **Top-stories slider** — the 7 newest news on the home page in a smooth, seamless carousel with progress bars,
+  autoplay (pausable), swipe and keyboard control (see [Top-stories slider](#top-stories-slider)).
+- **Aligned card grid** — equal-height cards whose author line and save button always sit on the same level;
+  an incomplete last row is centred under the rows above it.
 - **Accounts** — email + password registration and sign-in with a live strength meter, "Sign in with Google",
   password reset by a 6-digit code, profile editing (nickname, password, journalist full name and photo).
 - **Roles** — `USER`, `JOURNALIST`, `ADMIN`, hidden and guarded in the UI by route guards (the server enforces them too).
-- **Journalist cabinet** — write, edit and delete own news with a picture; the author's name and photo are
+- **Journalist cabinet** — write, edit and delete own news with a picture and a Word-like text editor (headings, bold, italic,
+  lists, alignment, paste from Word); the author's name and photo are
   shown on cards and article pages; a table of own news with view counters.
 - **Admin panel** — manage users (role, block), journalist statistics with CSV / Excel export, moderation of
   every news item.
@@ -212,7 +219,7 @@ text over HTTPS** — the server validates the rules and stores only a salted ha
 
 | Page            | Route                  | Access     | Description                                                               |
 | --------------- | ---------------------- | ---------- | ------------------------------------------------------------------------- |
-| Home            | `/`                    | everyone   | Article grid, search, category filter, sorting                            |
+| Home            | `/`                    | everyone   | Top-stories slider, article grid, search, category filter, sorting        |
 | Search          | `/search`              | everyone   | Text and date-range search with a non-blocking transition                 |
 | Article         | `/news/:id`            | everyone   | Full article; saving requires sign-in                                     |
 | Sign in         | `/login`               | everyone   | Email + password, Google, pending-save handling                           |
@@ -247,6 +254,30 @@ Journalists upload an article picture (16:9) and a profile photo (round). The fl
 
 The crop geometry lives in `components/ImageCropper/cropMath.ts` as pure functions with their own tests.
 Browsers without canvas support fall back to uploading the original file.
+
+---
+
+## Top-stories slider
+
+`components/NewsSlider` shows the newest news (up to 7, chosen by `pickTopStories` in
+`pages/HomePage/homeHelpers.ts`) above the search bar. It is hidden while a search, a date or a category filter is
+active, so it never competes with the results.
+
+- **Seamless motion.** One rail moves and the slides sit still inside it, so the picture is a single layer;
+  neighbouring slides also overlap by a few pixels, so a fractional pixel position can never leave a hairline
+  between two photos. The loop has no rewinding: after the last slide the first one slides in.
+- **Rhythm.** Glide in, the progress bar of the slide fills, glide to the next slide, the next bar fills.
+  Defaults: `interval` 4500 ms (bar), `transition` 1800 ms (glide) — both are props of `NewsSlider`.
+- **Autoplay** is a plain timer that pauses on hover, focus, drag, in a background tab and with the pause button,
+  and resumes with the time it had left (WCAG 2.2.2).
+- **Input.** Swipe or drag, left / right arrow keys, arrow buttons and clickable progress segments.
+- **Layout that never jumps.** Date, headline, excerpt and button have fixed heights (3 and 2 lines, clamped with
+  an ellipsis), so they sit in the same place on every slide; the "Read" button has a fixed size in both languages.
+- **Accessibility.** `aria-roledescription="carousel"` and `"slide"`, only the active slide is focusable, the
+  slider is exempt from the global `prefers-reduced-motion` reset (`data-motion="allow"` in `global.css`) because
+  its motion is the feature; it has an explicit pause button instead.
+- **Photos** are never lazy-loaded (a lazy photo inside an `overflow: hidden` track would arrive late) and are
+  pre-decoded on mount.
 
 ---
 
@@ -371,31 +402,33 @@ headers.)
 
 **Accessibility**
 
-- `prefers-reduced-motion` disables animations globally.
+- `prefers-reduced-motion` disables animations globally; only the top-stories slider (which has a pause button) is exempt.
+- The scrollbar is restyled to match the site (square thumb with the accent colour and a 2 px border); Firefox gets the colour and a thin width only.
 - Interactive elements meet the 44 px touch-target guideline; `safe-area-inset-*` padding for notched devices.
 - Visible `:focus-visible` rings; the password toggle exposes `aria-pressed` and a localised `aria-label`.
 - Forms use `aria-invalid`, `aria-describedby` and `role="alert"` for errors; the reset-code field has
   `autocomplete="one-time-code"`.
 - The picture cropper is a labelled dialog that can be operated with the keyboard (arrow keys, Escape).
+- The slider is a labelled carousel: pause button, keyboard arrows, focusable active slide only.
 
 ---
 
 ## Testing
 
-**55 test files · 581 tests** — run with `npm test`.
+**65 test files · 658 tests** — run with `npm test`.
 
-| Area                                | What is covered                                                                                                           |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `schemas`                           | Valid, invalid and edge cases for every Zod schema                                                                        |
-| `utils`                             | Validation rules and strength levels, sanitising, date formatting, image preparation, CSV/Excel export, hashing, initials |
-| `security`                          | Input guard (XSS, SQL probes, size), rate limiter (lockout, timing), session guard                                        |
-| `services`                          | Axios client (Bearer only on protected routes, `Accept-Language`, 401 → sign-out), error mapping, real-API auth flows     |
-| `hooks`                             | Login, register, profile, search, sort, save/unsave, auth sync, Google login                                              |
-| `forms`                             | Login, register, profile forms, password field, strength hint, text field                                                 |
-| `components`                        | News card, toast, sort control, error boundary, spinner, author badge, image picker, crop geometry                        |
-| `pages`                             | Home helpers, category filter, article page, source link, profile, own-news table, admin, editor, OAuth callback          |
-| `router`                            | Role guards                                                                                                               |
-| `i18n`, `mock`, `context`, `config` | Locale provider, EN/UK key parity, mock backend and demo-account rules, local-user reader, configuration                  |
+| Area                                | What is covered                                                                                                                                                                      |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `schemas`                           | Valid, invalid and edge cases for every Zod schema                                                                                                                                   |
+| `utils`                             | Validation rules and strength levels, sanitising, article markup, date formatting, image preparation, CSV/Excel export, hashing, initials                                            |
+| `security`                          | Input guard (XSS, SQL probes, size), rate limiter (lockout, timing), session guard                                                                                                   |
+| `services`                          | Axios client (Bearer only on protected routes, `Accept-Language`, 401 → sign-out), error mapping, real-API auth flows                                                                |
+| `hooks`                             | Login, register, profile, search, sort, save/unsave, auth sync, Google login                                                                                                         |
+| `forms`                             | Login, register, profile forms, password field, strength hint, text field                                                                                                            |
+| `components`                        | News card and its image, news grid, top-stories slider, rich-text field (markup, alignment), toast, sort control, error boundary, spinner, author badge, image picker, crop geometry |
+| `pages`                             | Home helpers (category filter, top stories), category filter, article page and body, source link, profile, own-news table, admin, editor, reset password, OAuth callback             |
+| `router`                            | Role guards                                                                                                                                                                          |
+| `i18n`, `mock`, `context`, `config` | Locale provider, EN/UK key parity, mock backend, demo-account rules and seed migration, local-user reader, configuration                                                             |
 
 Conventions: components are tested through roles, labels and text (never hashed CSS-module class names);
 shared render helpers live in `src/tests/testHelpers.tsx`.
@@ -428,22 +461,22 @@ npm run typecheck && npm run lint && npm run format:check && npm test
 
 ### Folder map
 
-| Folder            | Responsibility                                                                                |
-| ----------------- | --------------------------------------------------------------------------------------------- |
-| `src/components/` | Reusable UI: header, news card, toast, sort control, image picker and cropper, `ui/` atoms    |
-| `src/forms/`      | Login, register, profile and password-reset forms, plus `shared/` inputs and buttons          |
-| `src/pages/`      | One folder per route: home, search, article, profile, editor, admin, password pages, callback |
-| `src/hooks/`      | Behaviour: form logic, news loading, search, sort, saving, auth sync                          |
-| `src/services/`   | Data access: one interface per domain with a mock and a real (Axios) implementation           |
-| `src/schemas/`    | Zod schemas, the single source of truth for runtime checks and types                          |
-| `src/context/`    | Auth provider, auth context, readers for stored user and saved articles                       |
-| `src/security/`   | Input guard, rate limiter, session guard                                                      |
-| `src/i18n/`       | EN and UK dictionaries, locale provider                                                       |
-| `src/mock/`       | Mock backend: users, news store, bilingual demo news, delay                                   |
-| `src/router/`     | `PrivateRoute` and `RoleRoute` guards                                                         |
-| `src/utils/`      | Validation, sanitising, dates, image preparation, exports, logger, error resolver             |
-| `src/styles/`     | `global.css`: design tokens, reset, buttons, shared layouts                                   |
-| `src/tests/`      | Vitest setup and shared render helpers                                                        |
+| Folder            | Responsibility                                                                                                                           |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/components/` | Reusable UI: header, news card and grid, top-stories slider, rich-text field, toast, sort control, image picker and cropper, `ui/` atoms |
+| `src/forms/`      | Login, register, profile and password-reset forms, plus `shared/` inputs and buttons                                                     |
+| `src/pages/`      | One folder per route: home, search, article, profile, editor, admin, password pages, callback                                            |
+| `src/hooks/`      | Behaviour: form logic, news loading, search, sort, saving, auth sync                                                                     |
+| `src/services/`   | Data access: one interface per domain with a mock and a real (Axios) implementation                                                      |
+| `src/schemas/`    | Zod schemas, the single source of truth for runtime checks and types                                                                     |
+| `src/context/`    | Auth provider, auth context, readers for stored user and saved articles                                                                  |
+| `src/security/`   | Input guard, rate limiter, session guard                                                                                                 |
+| `src/i18n/`       | EN and UK dictionaries, locale provider                                                                                                  |
+| `src/mock/`       | Mock backend: users, news store, bilingual demo news, delay                                                                              |
+| `src/router/`     | `PrivateRoute` and `RoleRoute` guards                                                                                                    |
+| `src/utils/`      | Validation, sanitising, article markup, dates, image preparation, exports, logger, error resolver                                        |
+| `src/styles/`     | `global.css`: design tokens, reset, buttons, shared layouts                                                                              |
+| `src/tests/`      | Vitest setup and shared render helpers                                                                                                   |
 
 ### Full tree
 
@@ -502,17 +535,37 @@ Bugle-Planet/
 │   │   │
 │   │   ├── NewsCard/
 │   │   │   ├── CardActions.tsx                                   # Save / unsave button
-│   │   │   ├── CardImage.tsx                                     # Lazy image with CLS-safe aspect ratio and fallback
+│   │   │   ├── CardImage.test.tsx
+│   │   │   ├── CardImage.tsx                                     # Lazy image with CLS-safe aspect ratio; neutral placeholder when there is no picture
 │   │   │   ├── CardMeta.tsx                                      # Category badge + localised date
 │   │   │   ├── CardTitle.tsx                                     # Card heading
 │   │   │   ├── NewsCard.module.css
 │   │   │   ├── NewsCard.test.tsx
-│   │   │   └── NewsCard.tsx                                      # News card composition
+│   │   │   └── NewsCard.tsx                                      # News card composition (author line pinned to the bottom)
+│   │   │
+│   │   ├── NewsGrid/
+│   │   │   ├── NewsGrid.module.css                               # Equal-width cards, incomplete last row centred (1 / 2 / 3 columns)
+│   │   │   ├── NewsGrid.test.tsx
+│   │   │   └── NewsGrid.tsx                                      # Card grid wrapper used by the home and search pages
+│   │   │
+│   │   ├── NewsSlider/
+│   │   │   ├── NewsSlider.module.css                             # Rail, overlapping slides, fixed text geometry, progress bars
+│   │   │   ├── NewsSlider.test.tsx
+│   │   │   └── NewsSlider.tsx                                    # Top-stories carousel: seamless loop, timer autoplay, swipe, keys
+│   │   │
+│   │   ├── RichTextField/
+│   │   │   ├── RichTextField.module.css
+│   │   │   ├── RichTextField.test.tsx
+│   │   │   ├── RichTextField.tsx                                 # Article editor text field (Tiptap): toolbar, markdown shortcuts, paste from Word
+│   │   │   ├── richTextMarkup.test.ts
+│   │   │   ├── richTextMarkup.ts                                 # Editor document ⇄ stored plain text with a tiny markup (never HTML)
+│   │   │   ├── textAlign.test.ts
+│   │   │   └── textAlign.ts                                      # Left / centre / right / justify extension, written in-house
 │   │   │
 │   │   ├── SortControl/
 │   │   │   ├── SortControl.module.css
 │   │   │   ├── SortControl.test.tsx
-│   │   │   └── SortControl.tsx                                   # Ascending / descending date sort
+│   │   │   └── SortControl.tsx                                   # Ascending / descending date sort (fixed width)
 │   │   │
 │   │   ├── Toast/
 │   │   │   ├── Toast.module.css
@@ -520,7 +573,9 @@ Bugle-Planet/
 │   │   │   └── Toast.tsx                                         # Success / error notification
 │   │   │
 │   │   └── ui/
-│   │       ├── Badge.tsx                                         # Atom: category badge
+│   │       ├── Badge.tsx                                         # Atom: category badge (long names are truncated with an ellipsis)
+│   │       ├── ImagePlaceholder.module.css
+│   │       ├── ImagePlaceholder.tsx                              # Atom: neutral stand-in for a missing or broken news picture
 │   │       ├── Spinner.test.tsx
 │   │       └── Spinner.tsx                                       # Atom: accessible loading spinner
 │   │
@@ -619,7 +674,8 @@ Bugle-Planet/
 │   │   ├── mockStore.ts                                          # Mock news storage, view counters, saved ids
 │   │   ├── mockUsers.ts                                          # Mock user database in localStorage
 │   │   ├── newsData.ts                                           # 16 articles × 2 languages, category lists
-│   │   └── noDemoAccounts.test.ts
+│   │   ├── noDemoAccounts.test.ts
+│   │   └── seedNoImages.test.ts
 │   │
 │   ├── pages/
 │   │   ├── AdminPage/
@@ -643,22 +699,25 @@ Bugle-Planet/
 │   │   │   ├── CategoryFilter.test.tsx
 │   │   │   ├── CategoryFilter.tsx                                # Category buttons
 │   │   │   ├── HomeError.tsx                                     # Load-error state
-│   │   │   ├── HomeGrid.tsx                                      # Responsive card grid
+│   │   │   ├── HomeGrid.tsx                                      # Card grid (uses NewsGrid)
 │   │   │   ├── homeHelpers.test.ts
-│   │   │   ├── homeHelpers.ts                                    # filterByCategory (locale-aware “All”)
+│   │   │   ├── homeHelpers.ts                                    # filterByCategory (locale-aware “All”), pickTopStories
 │   │   │   ├── HomeLoading.tsx                                   # Loading state
 │   │   │   ├── HomePage.module.css
-│   │   │   ├── HomePage.tsx                                      # Home: grid, search, filter, sort
+│   │   │   ├── HomePage.tsx                                      # Home: slider, grid, search, filter, sort
 │   │   │   ├── HomeResultCount.tsx                               # “Found N articles” label
-│   │   │   └── HomeSearchBar.tsx                                 # Search + date toolbar
+│   │   │   └── HomeSearchBar.tsx                                 # Search (with reset inside the field) + date toolbar
 │   │   │
 │   │   ├── NewsDetailPage/
+│   │   │   ├── ArticleBody.test.tsx
+│   │   │   ├── ArticleBody.tsx                                   # Renders the stored article text: headings, lists, emphasis, alignment
 │   │   │   ├── ArticleMeta.tsx                                   # Author, date, view counter
 │   │   │   ├── DetailLoading.tsx                                 # Loading state
 │   │   │   ├── DetailNotFound.tsx                                # Not-found state
 │   │   │   ├── NewsDetailPage.module.css
 │   │   │   ├── NewsDetailPage.test.tsx
 │   │   │   ├── NewsDetailPage.tsx                                # Full article page
+│   │   │   ├── parseBlocks.ts                                    # Earlier block parser; not imported anywhere (superseded by utils/articleMarkup.ts)
 │   │   │   ├── SaveButton.tsx                                    # Save / saved button
 │   │   │   ├── SourceLink.test.tsx
 │   │   │   └── SourceLink.tsx                                    # Credit + link for imported news
@@ -685,10 +744,11 @@ Bugle-Planet/
 │   │   │   └── SetPasswordNotice.tsx                             # “Create a password” banner (Google accounts)
 │   │   │
 │   │   ├── ResetPasswordPage/
+│   │   │   ├── ResetPasswordPage.test.tsx
 │   │   │   └── ResetPasswordPage.tsx                             # Code + new password
 │   │   │
 │   │   └── SearchPage/
-│   │       ├── SearchFilters.tsx                                 # Search inputs
+│   │       ├── SearchFilters.tsx                                 # Search inputs (reset button inside the field)
 │   │       ├── SearchPage.module.css
 │   │       ├── SearchPage.tsx                                    # Search page with transition
 │   │       └── SearchResults.tsx                                 # Result list and counters
@@ -731,13 +791,15 @@ Bugle-Planet/
 │   │   └── storage.ts                                            # Typed localStorage wrapper for auth data
 │   │
 │   ├── styles/
-│   │   └── global.css                                            # Design tokens, reset, buttons, shared layouts
+│   │   └── global.css                                            # Design tokens, reset, custom scrollbar, buttons, shared layouts
 │   │
 │   ├── tests/
 │   │   ├── setup.ts                                              # jest-dom matchers
 │   │   └── testHelpers.tsx                                       # Shared render helpers
 │   │
 │   ├── utils/
+│   │   ├── articleMarkup.test.ts
+│   │   ├── articleMarkup.ts                                      # Article text markup: blocks, inline bold / italic, alignment markers
 │   │   ├── exportTable.test.ts
 │   │   ├── exportTable.ts                                        # CSV (BOM, formula-safe) and Excel export
 │   │   ├── formatDate.test.ts
@@ -761,7 +823,6 @@ Bugle-Planet/
 │   ├── env.d.ts                                                  # Typed Vite environment variables
 │   └── main.tsx                                                  # Entry point: global styles, StrictMode, createRoot
 │
-├── .env                                                          # Local values (git-ignored)
 ├── .env.example                                                  # Documented variables, safe to commit
 ├── .gitignore
 ├── .prettierignore                                               # Files Prettier skips

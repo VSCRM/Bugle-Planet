@@ -1,42 +1,6 @@
 import {describe, it, expect} from "vitest";
 import {render, screen} from "@testing-library/react";
 import {ArticleBody} from "./ArticleBody";
-import {parseBlocks} from "./parseBlocks";
-
-describe("parseBlocks", () => {
-	it("splits paragraphs on empty lines and keeps single line breaks", () => {
-		expect(parseBlocks("One\nstill one\n\nTwo")).toEqual([
-			{kind: "p", text: "One\nstill one"},
-			{kind: "p", text: "Two"},
-		]);
-	});
-
-	it("recognises headings, also when text follows without an empty line", () => {
-		expect(parseBlocks("## Title\nText under it\n\n### Small")).toEqual([
-			{kind: "h2", text: "Title"},
-			{kind: "p", text: "Text under it"},
-			{kind: "h3", text: "Small"},
-		]);
-	});
-
-	it("recognises bulleted and numbered lists", () => {
-		expect(parseBlocks("- a\n- b\n\n1. x\n2) y")).toEqual([
-			{kind: "ul", items: ["a", "b"]},
-			{kind: "ol", items: ["x", "y"]},
-		]);
-	});
-
-	it("keeps a mixed block as a paragraph", () => {
-		expect(parseBlocks("- a\nplain")).toEqual([
-			{kind: "p", text: "- a\nplain"},
-		]);
-	});
-
-	it("returns nothing for empty or missing text", () => {
-		expect(parseBlocks(undefined)).toEqual([]);
-		expect(parseBlocks("  \n\n ")).toEqual([]);
-	});
-});
 
 describe("ArticleBody", () => {
 	it("renders headings, lists and emphasis as real elements", () => {
@@ -62,8 +26,45 @@ describe("ArticleBody", () => {
 		expect(container.textContent).toContain("<script>alert(1)</script>");
 	});
 
+	it("renders bold and italic together", () => {
+		render(<ArticleBody content={"a ***both*** b"} />);
+		const both = screen.getByText("both");
+		expect(both.tagName).toBe("EM");
+		expect(both.parentElement?.tagName).toBe("STRONG");
+	});
+
 	it("leaves lone asterisks alone", () => {
 		render(<ArticleBody content={"2 * 3 = 6 and a*b"} />);
 		expect(screen.getByText("2 * 3 = 6 and a*b")).toBeInTheDocument();
+	});
+});
+
+describe("ArticleBody alignment", () => {
+	it("applies the alignment the journalist chose to each kind of block", () => {
+		const {container} = render(
+			<ArticleBody
+				content={
+					"{center} ## Назва\n\n{right} Абзац справа\n\n{center} - а\n- б\n\n{left} 1. раз\n2. два"
+				}
+			/>,
+		);
+		expect(screen.getByRole("heading", {level: 2})).toHaveStyle({
+			textAlign: "center",
+		});
+		expect(screen.getByText("Абзац справа")).toHaveStyle({textAlign: "right"});
+		expect(container.querySelector("ul")).toHaveStyle({textAlign: "center"});
+		expect(container.querySelector("ol")).toHaveStyle({textAlign: "left"});
+	});
+
+	it("sets no inline alignment when nothing was chosen (the stylesheet decides)", () => {
+		render(<ArticleBody content={"Звичайний абзац"} />);
+		expect(
+			screen.getByText("Звичайний абзац").getAttribute("style"),
+		).toBeNull();
+	});
+
+	it("never shows the marker as text", () => {
+		const {container} = render(<ArticleBody content={"{justify} Текст"} />);
+		expect(container.textContent).toBe("Текст");
 	});
 });

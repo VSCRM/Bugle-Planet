@@ -77,6 +77,49 @@ html {
 	text-size-adjust: 100%;
 }
 
+/* ─────────────────────────────────────────────────────────────────────────── */
+/*  Custom scrollbar — same look as the site's badges: flat, boxy, 2px border   */
+/* ─────────────────────────────────────────────────────────────────────────── */
+::-webkit-scrollbar {
+	width: 16px;
+	height: 16px;
+}
+
+::-webkit-scrollbar-track {
+	background: var(--color-bg-alt);
+	border-left: 2px solid var(--color-dark);
+}
+
+::-webkit-scrollbar-thumb {
+	background: var(--color-accent);
+	border: 2px solid var(--color-dark);
+	min-height: 56px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+	background: var(--color-accent-dim);
+}
+
+::-webkit-scrollbar-thumb:active {
+	background: var(--color-dark);
+}
+
+::-webkit-scrollbar-button {
+	display: none;
+}
+
+::-webkit-scrollbar-corner {
+	background: var(--color-bg-alt);
+}
+
+/* Firefox has no pseudo-elements: colour + thin width only. */
+@supports not selector(::-webkit-scrollbar) {
+	html {
+		scrollbar-width: thin;
+		scrollbar-color: var(--color-accent) var(--color-bg-alt);
+	}
+}
+
 body {
 	min-height: 100vh;
 	/* Subtle grid texture that degrades gracefully */
@@ -167,11 +210,15 @@ a {
 	}
 }
 
-/* Respect user preference for reduced motion */
+/*
+ * Respect user preference for reduced motion.
+ * Elements that carry data-motion="allow" (the top-stories slider, which has a
+ * pause button) are exempt: its progress bars and slide glide ARE the feature.
+ */
 @media (prefers-reduced-motion: reduce) {
-	*,
-	*::before,
-	*::after {
+	*:not([data-motion="allow"], [data-motion="allow"] *),
+	*:not([data-motion="allow"], [data-motion="allow"] *)::before,
+	*:not([data-motion="allow"], [data-motion="allow"] *)::after {
 		animation-duration: 0.01ms !important;
 		animation-iteration-count: 1 !important;
 		transition-duration: 0.01ms !important;
@@ -192,6 +239,9 @@ a {
 	gap: var(--space-2);
 	padding: 10px 20px;
 	min-height: var(--min-touch-target);
+	/* One width for every label in both languages, so switching the language never moves anything */
+	min-width: 13rem;
+	box-sizing: border-box;
 	border: var(--border-std);
 	background: transparent;
 	color: var(--color-dark);
@@ -254,7 +304,7 @@ a {
 .auth-page {
 	min-height: calc(100vh - 200px);
 	display: flex;
-	align-items: flex-start;
+	align-items: center;
 	justify-content: center;
 	padding: var(--space-7) var(--space-4);
 }
@@ -350,7 +400,9 @@ a {
 
 .form-input__field {
 	width: 100%;
-	padding: 12px;
+	padding: 0 12px;
+	line-height: 1.4;
+	text-align: left;
 	min-height: var(--min-touch-target);
 	border: var(--border-std);
 	background: var(--color-bg);
@@ -375,6 +427,8 @@ a {
 	font-size: 11px;
 	margin-top: var(--space-1);
 	display: block;
+	text-align: center;
+	overflow-wrap: anywhere;
 }
 
 .form-input__password-wrapper {

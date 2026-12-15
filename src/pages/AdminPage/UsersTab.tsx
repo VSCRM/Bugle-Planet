@@ -67,6 +67,12 @@ export function UsersTab(): React.ReactElement {
 			{users.length > 0 && (
 				<div className={styles.scroll}>
 					<table className={styles.table}>
+						<colgroup>
+							<col className={styles.colEmail} />
+							<col />
+							<col className={styles.colRole} />
+							<col className={styles.colStatus} />
+						</colgroup>
 						<thead>
 							<tr>
 								<th scope="col">{t.admin.users.colEmail}</th>

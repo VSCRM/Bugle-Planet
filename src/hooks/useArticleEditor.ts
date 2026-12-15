@@ -67,6 +67,8 @@ export interface UseArticleEditorResult {
 	handleChange: (
 		e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
 	) => void;
+	/** The text field is a rich editor, so it reports its value directly instead of through an input event. */
+	handleContentChange: (content: string) => void;
 	handleImagePick: (file: File) => void;
 	handleImageRemove: () => void;
 	handleSubmit: (e: FormEvent<HTMLFormElement>) => Promise<void>;
@@ -137,6 +139,18 @@ export function useArticleEditor(id?: number): UseArticleEditorResult {
 		},
 		[],
 	);
+
+	const handleContentChange = useCallback((content: string): void => {
+		setForm((previous) =>
+			previous.content === content ? previous : {...previous, content},
+		);
+		setErrorCodes((previous) => {
+			if (!previous["content"]) return previous;
+			const {content: _removed, ...rest} = previous;
+			void _removed;
+			return rest;
+		});
+	}, []);
 
 	const handleImagePick = (file: File): void => {
 		setImageError("");
@@ -258,6 +272,7 @@ export function useArticleEditor(id?: number): UseArticleEditorResult {
 		uploading,
 		submitting,
 		handleChange,
+		handleContentChange,
 		handleImagePick,
 		handleImageRemove,
 		handleSubmit,

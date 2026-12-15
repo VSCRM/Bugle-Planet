@@ -147,3 +147,18 @@ describe("MyNewsTable", () => {
 		).toBeInTheDocument();
 	});
 });
+
+/** Every table has one <col> per column, so its widths do not depend on the words of a language. */
+function expectFixedColumns(table: HTMLElement): void {
+	const headerCells = table.querySelectorAll("thead tr:first-child th").length;
+	expect(headerCells).toBeGreaterThan(0);
+	expect(table.querySelectorAll("colgroup > col")).toHaveLength(headerCells);
+}
+
+describe("MyNewsTable — fixed columns", () => {
+	it("gives every column a width of its own", async () => {
+		service.listMine.mockResolvedValue(ROWS);
+		renderTable();
+		expectFixedColumns(await screen.findByRole("table"));
+	});
+});

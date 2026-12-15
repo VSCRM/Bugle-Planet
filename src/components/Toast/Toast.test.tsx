@@ -43,3 +43,29 @@ describe("Toast", () => {
 		expect(screen.queryByRole("button")).toBeNull();
 	});
 });
+
+describe("Toast: error variant and layout", () => {
+	it("is announced at once as an alert when it is an error", () => {
+		renderToast({message: "Не вдалося", variant: "error"});
+		expect(screen.getByRole("alert")).toHaveTextContent("Не вдалося");
+		expect(screen.queryByRole("status")).toBeNull();
+	});
+
+	it("does not show a success tick on an error", () => {
+		const {container} = render(<Toast message="Помилка" variant="error" />, {
+			wrapper: LocaleWrapper,
+		});
+		expect(container.querySelector(".lucide-circle-check")).toBeNull();
+		expect(container.querySelector(".lucide-circle-alert")).not.toBeNull();
+	});
+
+	it("keeps the text between two equal columns, with or without a close button", () => {
+		const {container, rerender} = render(<Toast message="Текст" />, {
+			wrapper: LocaleWrapper,
+		});
+		// icon, text, and an empty spacer instead of the close button
+		expect(container.firstElementChild?.children).toHaveLength(3);
+		rerender(<Toast message="Текст" onClose={vi.fn()} />);
+		expect(container.firstElementChild?.children).toHaveLength(3);
+	});
+});

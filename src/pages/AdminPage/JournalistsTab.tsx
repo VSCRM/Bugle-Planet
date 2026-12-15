@@ -108,6 +108,14 @@ export function JournalistsTab(): React.ReactElement {
 
 					<div className={styles.scroll}>
 						<table className={styles.table}>
+							<colgroup>
+								<col className={styles.colNum} />
+								<col />
+								<col className={styles.colEmail} />
+								<col className={styles.colCount} />
+								<col className={styles.colViews} />
+								<col className={styles.colDate} />
+							</colgroup>
 							<thead>
 								<tr>
 									<th scope="col">{t.admin.stats.colNum}</th>
@@ -163,6 +171,12 @@ export function JournalistsTab(): React.ReactElement {
 															</span>
 														) : (
 															<table className={styles.inner}>
+																<colgroup>
+																	<col className={styles.colNumSmall} />
+																	<col />
+																	<col className={styles.colDate} />
+																	<col className={styles.colViews} />
+																</colgroup>
 																<thead>
 																	<tr>
 																		<th scope="col">{t.admin.stats.colNum}</th>

@@ -18,6 +18,8 @@ export const en = {
 		mainNav: "Main navigation",
 		admin: "Admin",
 		createNews: "Write news",
+		menu: "Menu",
+		closeMenu: "Close menu",
 	},
 
 	// ─── Home page ───────────────────────────────────────────────────────────────
@@ -52,6 +54,19 @@ export const en = {
 		oldestFirst: "Oldest first",
 		ariaNewest: "Sort from oldest to newest",
 		ariaOldest: "Sort from newest to oldest",
+	},
+
+	// ─── Top stories slider ──────────────────────────────────────────────────────
+	slider: {
+		label: "Top stories",
+		heading: "Top stories",
+		prev: "Previous story",
+		next: "Next story",
+		goTo: (n: number, total: number) => `Go to story ${n} of ${total}`,
+		pause: "Pause autoplay",
+		play: "Resume autoplay",
+		read: "Read story",
+		slideOf: (n: number, total: number) => `${n} of ${total}`,
 	},
 
 	// ─── News card ────────────────────────────────────────────────────────────────
@@ -169,6 +184,7 @@ export const en = {
 		submitBtn: "Set password",
 		loadingBtn: "Saving…",
 		backToLogin: "Back to sign in",
+		missingEmail: "This reset link is incomplete. Request a new code.",
 	},
 
 	// ─── Password strength ────────────────────────────────────────────────────────
@@ -321,7 +337,33 @@ export const en = {
 		excerptHint: "Two or three sentences shown on the cards.",
 		contentLabel: "Text",
 		contentHint:
-			'Separate paragraphs with an empty line. Formatting: ## Heading, **bold**, *italic*, lines starting with "- " make a list.',
+			"Paste text from Word or Google Docs: headings, bold, italic and lists are kept.",
+		richText: {
+			toolbar: "Text formatting",
+			bold: "Bold",
+			italic: "Italic",
+			heading: "Heading",
+			subheading: "Subheading",
+			bullets: "Bulleted list",
+			numbers: "Numbered list",
+			align: "Text alignment",
+			alignLeft: "Align left",
+			alignCenter: "Align centre",
+			alignRight: "Align right",
+			alignJustify: "Justify",
+			undo: "Undo",
+			redo: "Redo",
+			guideTitle: "How to format the text",
+			guide: [
+				"Paste text from Word or Google Docs: headings, bold, italic and lists are kept.",
+				"Select a word and press the B or I button, or Ctrl+B / Ctrl+I.",
+				"Type *word* and the word becomes italic at once; **word** makes it bold.",
+				"Type ## and a space at the start of a line for a heading, - and a space for a list, 1. and a space for a numbered list.",
+				"Tab at the start of a paragraph makes an indent, Shift+Tab removes it.",
+				"The four alignment buttons (left, centre, right, justified) work on the paragraph, heading or list where the cursor is, or on everything you select; Ctrl+Shift+L / E / R / J do the same. Paragraphs are justified by default.",
+				"The text you see in the box is exactly how it will look in the article.",
+			],
+		},
 		imageLabel: "Picture",
 		imageChoose: "Choose a picture",
 		imageChange: "Change picture",
@@ -429,6 +471,8 @@ export const uk: typeof en = {
 		mainNav: "Основна навігація",
 		admin: "Адмін",
 		createNews: "Написати новину",
+		menu: "Меню",
+		closeMenu: "Закрити меню",
 	},
 	home: {
 		heading: "Новини Калуша",
@@ -457,6 +501,17 @@ export const uk: typeof en = {
 		oldestFirst: "Старі спочатку",
 		ariaNewest: "Сортувати від старих до нових",
 		ariaOldest: "Сортувати від нових до старих",
+	},
+	slider: {
+		label: "Головні новини",
+		heading: "Головне",
+		prev: "Попередня новина",
+		next: "Наступна новина",
+		goTo: (n: number, total: number) => `Перейти до новини ${n} з ${total}`,
+		pause: "Призупинити автопрокручування",
+		play: "Відновити автопрокручування",
+		read: "Читати",
+		slideOf: (n: number, total: number) => `${n} з ${total}`,
 	},
 	card: {
 		save: "Зберегти",
@@ -559,6 +614,8 @@ export const uk: typeof en = {
 		submitBtn: "Встановити пароль",
 		loadingBtn: "Збереження…",
 		backToLogin: "Назад до входу",
+		missingEmail:
+			"Це посилання для скидання пароля неповне. Запросіть новий код.",
 	},
 	passwordStrength: {
 		weak: "Слабкий",
@@ -698,7 +755,33 @@ export const uk: typeof en = {
 		excerptHint: "Два-три речення, що показуються на картках.",
 		contentLabel: "Текст",
 		contentHint:
-			"Абзаци розділяйте порожнім рядком. Розмітка: ## Підзаголовок, **жирний**, *курсив*, рядки з «- » — список.",
+			"Можна вставити текст із Word або Google Docs: заголовки, жирний, курсив і списки збережуться.",
+		richText: {
+			toolbar: "Форматування тексту",
+			bold: "Жирний",
+			italic: "Курсив",
+			heading: "Заголовок",
+			subheading: "Підзаголовок",
+			bullets: "Маркований список",
+			numbers: "Нумерований список",
+			align: "Вирівнювання тексту",
+			alignLeft: "По лівому краю",
+			alignCenter: "По центру",
+			alignRight: "По правому краю",
+			alignJustify: "По ширині",
+			undo: "Скасувати",
+			redo: "Повторити",
+			guideTitle: "Як форматувати текст",
+			guide: [
+				"Вставте текст із Word або Google Docs: заголовки, жирний, курсив і списки збережуться.",
+				"Виділіть слово й натисніть кнопку B чи I, або Ctrl+B / Ctrl+I.",
+				"Напишіть *слово* — воно одразу стане курсивом; **слово** — жирним.",
+				"## та пробіл на початку рядка — заголовок, «- » та пробіл — список, «1. » та пробіл — нумерований список.",
+				"Tab на початку абзацу робить відступ, Shift+Tab прибирає його.",
+				"Чотири кнопки вирівнювання (по лівому краю, по центру, по правому краю, по ширині) діють на абзац, заголовок чи список, де стоїть курсор, або на все виділене; Ctrl+Shift+L / E / R / J роблять те саме. Без вибору абзаци вирівняні по ширині.",
+				"Текст у цьому полі виглядає так само, як буде в статті.",
+			],
+		},
 		imageLabel: "Зображення",
 		imageChoose: "Обрати зображення",
 		imageChange: "Замінити зображення",

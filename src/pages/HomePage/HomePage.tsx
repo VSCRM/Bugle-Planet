@@ -1,16 +1,17 @@
-import {useState} from "react";
+import {useMemo, useState} from "react";
 import {useNews} from "../../hooks/useNews";
 import {useSearch} from "../../hooks/useSearch";
 import {useSort} from "../../hooks/useSort";
 import {useLocale} from "../../i18n/LocaleContext";
 import {CategoryFilter} from "./CategoryFilter";
 import {SortControl} from "../../components/SortControl/SortControl";
+import {NewsSlider} from "../../components/NewsSlider/NewsSlider";
 import {HomeGrid} from "./HomeGrid";
 import {HomeLoading} from "./HomeLoading";
 import {HomeError} from "./HomeError";
 import {HomeSearchBar} from "./HomeSearchBar";
 import {HomeResultCount} from "./HomeResultCount";
-import {filterByCategory} from "./homeHelpers";
+import {filterByCategory, pickTopStories} from "./homeHelpers";
 import {CATEGORIES_BY_LOCALE} from "../../mock/newsData";
 import styles from "./HomePage.module.css";
 
@@ -29,6 +30,9 @@ export function HomePage(): React.ReactElement {
 		setLabelOfCategory(allLabel);
 		setActiveCategory(allLabel);
 	}
+
+	const topStories = useMemo(() => pickTopStories(articles), [articles]);
+	const showSlider = !query && !date && activeCategory === allLabel;
 
 	const filtered = filterByCategory(results, activeCategory, locale);
 	const {sorted, order, toggleOrder} = useSort(filtered, "date");
@@ -54,6 +58,8 @@ export function HomePage(): React.ReactElement {
 				{t.home.heading}
 			</h1>
 
+			{showSlider && <NewsSlider articles={topStories} />}
+
 			<HomeSearchBar
 				query={query}
 				date={date}
@@ -62,7 +68,7 @@ export function HomePage(): React.ReactElement {
 				onClear={clearFilters}
 			/>
 
-			<div className={styles.toolbar} style={{marginBottom: 12}}>
+			<div className={styles.filtersRow}>
 				<CategoryFilter
 					categories={categories}
 					active={activeCategory}

@@ -1,6 +1,17 @@
+/* The card sits in the middle of the free space, both ways */
+.page {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: calc(100vh - 220px);
+	padding: 0 16px;
+}
+
 .container {
+	width: 100%;
+	box-sizing: border-box;
 	max-width: 450px;
-	margin: 40px auto;
+	margin: 40px 0;
 	padding: 30px;
 	background: var(--color-white);
 	border: 3px solid var(--color-dark);

@@ -1,16 +1,18 @@
 import type {ReactNode} from "react";
 import styles from "./NewsDetailPage.module.css";
-import {parseBlocks} from "./parseBlocks";
-
-const INLINE = /(\*\*[^*]+\*\*|\*[^*\s](?:[^*]*[^*\s])?\*)/g;
+import {parseBlocks, parseInline} from "../../utils/articleMarkup";
 
 function inline(text: string): ReactNode[] {
-	return text.split(INLINE).map((part, index) => {
-		if (part.length > 4 && part.startsWith("**") && part.endsWith("**"))
-			return <strong key={index}>{part.slice(2, -2)}</strong>;
-		if (part.length > 2 && part.startsWith("*") && part.endsWith("*"))
-			return <em key={index}>{part.slice(1, -1)}</em>;
-		return part;
+	return parseInline(text).map((piece, index) => {
+		if (piece.bold && piece.italic)
+			return (
+				<strong key={index}>
+					<em>{piece.text}</em>
+				</strong>
+			);
+		if (piece.bold) return <strong key={index}>{piece.text}</strong>;
+		if (piece.italic) return <em key={index}>{piece.text}</em>;
+		return piece.text;
 	});
 }
 
@@ -22,22 +24,24 @@ export function ArticleBody({
 	return (
 		<>
 			{parseBlocks(content).map((block, index) => {
+				// Only a deliberate choice of the journalist; otherwise the stylesheet decides (paragraphs justified)
+				const style = block.align ? {textAlign: block.align} : undefined;
 				switch (block.kind) {
 					case "h2":
 						return (
-							<h2 key={index} className={styles.h2}>
+							<h2 key={index} className={styles.h2} style={style}>
 								{inline(block.text)}
 							</h2>
 						);
 					case "h3":
 						return (
-							<h3 key={index} className={styles.h3}>
+							<h3 key={index} className={styles.h3} style={style}>
 								{inline(block.text)}
 							</h3>
 						);
 					case "ul":
 						return (
-							<ul key={index} className={styles.list}>
+							<ul key={index} className={styles.list} style={style}>
 								{block.items.map((item, i) => (
 									<li key={i}>{inline(item)}</li>
 								))}
@@ -45,14 +49,21 @@ export function ArticleBody({
 						);
 					case "ol":
 						return (
-							<ol key={index} className={`${styles.list} ${styles.numbered}`}>
+							<ol
+								key={index}
+								className={`${styles.list} ${styles.numbered}`}
+								style={style}>
 								{block.items.map((item, i) => (
 									<li key={i}>{inline(item)}</li>
 								))}
 							</ol>
 						);
 					default:
-						return <p key={index}>{inline(block.text)}</p>;
+						return (
+							<p key={index} style={style}>
+								{inline(block.text)}
+							</p>
+						);
 				}
 			})}
 		</>

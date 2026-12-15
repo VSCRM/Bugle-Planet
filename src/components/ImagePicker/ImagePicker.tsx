@@ -4,6 +4,7 @@
  */
 import {useId, useState, type ChangeEvent} from "react";
 import {ImageCropper, type CropSpec} from "../ImageCropper/ImageCropper";
+import {ImagePlaceholder} from "../ui/ImagePlaceholder";
 import {ALLOWED_IMAGE_TYPES} from "../../utils/prepareImage";
 import styles from "./ImagePicker.module.css";
 
@@ -66,6 +67,12 @@ export function ImagePicker({
 						shape === "round" ? styles.previewRound : styles.previewWide
 					}
 				/>
+			)}
+
+			{!preview && shape !== "round" && (
+				<div className={`${styles.previewWide} ${styles.placeholderFrame}`}>
+					<ImagePlaceholder />
+				</div>
 			)}
 
 			<div className={styles.actions}>

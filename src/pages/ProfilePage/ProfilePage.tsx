@@ -30,7 +30,9 @@ export function ProfilePage(): React.ReactElement {
 			{savedType && (
 				<Toast message={t.profile.toast[savedType]} onClose={() => {}} />
 			)}
-			{saveError && <Toast message={saveError} onClose={() => {}} />}
+			{saveError && (
+				<Toast message={saveError} variant="error" onClose={() => {}} />
+			)}
 
 			<div className={styles.card}>
 				<ProfileInfo

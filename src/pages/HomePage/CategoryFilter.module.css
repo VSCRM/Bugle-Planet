@@ -2,11 +2,19 @@
 	display: flex;
 	gap: 8px;
 	flex-wrap: wrap;
+	justify-content: center; /* incomplete last row sits in the middle */
 	flex: 1;
+	min-width: 0;
 }
 
 .btn {
-	padding: 8px 16px;
+	/* One size for every chip in both languages: the label never changes the width */
+	box-sizing: border-box;
+	width: 11rem;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	padding: 8px 10px;
 	background: var(--color-dark);
 	color: var(--color-bg);
 	border: var(--border-std);

@@ -7,6 +7,7 @@ import {FormInput} from "../../forms/shared/FormInput";
 import {FormError} from "../../forms/shared/FormError";
 import {SubmitButton} from "../../forms/shared/SubmitButton";
 import formStyles from "../../forms/shared/forms.module.css";
+import {RichTextField} from "../../components/RichTextField/RichTextField";
 import {ImagePicker} from "../../components/ImagePicker/ImagePicker";
 import {Spinner} from "../../components/ui/Spinner";
 import {CATEGORIES_UK} from "../../mock/newsData";
@@ -120,19 +121,21 @@ export function ArticleEditorPage(): React.ReactElement {
 				</div>
 
 				<div className={formStyles.field}>
-					<label className={formStyles.label} htmlFor="content">
+					<label
+						id="content-label"
+						className={formStyles.label}
+						htmlFor="content">
 						{t.editor.contentLabel}
 					</label>
-					<textarea
+					<RichTextField
 						id="content"
-						name="content"
-						rows={14}
-						maxLength={FIELD_LIMITS.content}
-						className={`${formStyles.input} ${styles.textarea}${errors["content"] ? ` ${formStyles.inputError}` : ""}`}
+						labelledBy="content-label"
 						value={form.content}
-						onChange={editor.handleChange}
-						aria-invalid={Boolean(errors["content"])}
-						aria-describedby="content-hint"
+						onChange={editor.handleContentChange}
+						maxLength={FIELD_LIMITS.content}
+						invalid={Boolean(errors["content"])}
+						describedBy="content-hint"
+						labels={t.editor.richText}
 					/>
 					<span id="content-hint" className={styles.hint}>
 						{t.editor.contentHint}{" "}

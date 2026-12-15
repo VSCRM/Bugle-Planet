@@ -34,7 +34,7 @@ export function ResetPasswordPage(): React.ReactElement {
 		return (
 			<main className="auth-page">
 				<div className="auth-card">
-					<Toast message={t.resetPassword.heading} variant="error" />
+					<Toast message={t.resetPassword.missingEmail} variant="error" />
 					<button
 						type="button"
 						className="btn btn--ghost btn--full"

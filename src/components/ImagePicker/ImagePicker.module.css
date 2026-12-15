@@ -14,6 +14,11 @@
 	border: var(--border-std);
 }
 
+/* The same frame while no picture is chosen: it shows what the readers will see */
+.placeholderFrame {
+	overflow: hidden;
+}
+
 .previewRound {
 	width: 96px;
 	height: 96px;
@@ -49,7 +54,10 @@
 }
 
 .error {
+	align-self: stretch;
 	color: var(--color-error);
 	font-family: var(--font-mono);
 	font-size: 11px;
+	text-align: center;
+	overflow-wrap: anywhere;
 }

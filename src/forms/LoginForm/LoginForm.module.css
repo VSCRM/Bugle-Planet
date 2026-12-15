@@ -52,3 +52,16 @@
 	font-size: 13px;
 	text-align: center;
 }
+
+.emailError {
+	color: var(--color-error);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	width: 100%;
+	font-size: 20px;
+	font-weight: 600;
+	margin: 30px 0;
+	overflow-wrap: anywhere;
+}

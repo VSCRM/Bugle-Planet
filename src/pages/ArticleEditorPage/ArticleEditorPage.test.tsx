@@ -15,6 +15,23 @@ vi.mock("../../services/journalistService", () => ({
 	journalistService: journalist,
 }));
 
+// The rich editor needs a real browser; here it is a textarea with the same contract
+vi.mock("../../components/RichTextField/RichTextField", () => ({
+	RichTextField: (props: {
+		id: string;
+		labelledBy: string;
+		value: string;
+		onChange: (value: string) => void;
+	}) => (
+		<textarea
+			id={props.id}
+			aria-labelledby={props.labelledBy}
+			value={props.value}
+			onChange={(e) => props.onChange(e.target.value)}
+		/>
+	),
+}));
+
 const images = vi.hoisted(() => ({upload: vi.fn()}));
 vi.mock("../../services/imageService", () => ({imageService: images}));
 

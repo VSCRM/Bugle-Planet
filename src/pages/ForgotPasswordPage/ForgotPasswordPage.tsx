@@ -43,7 +43,7 @@ export function ForgotPasswordPage(): React.ReactElement {
 				</h1>
 				<p className="auth-card__subtitle">{t.forgotPassword.desc}</p>
 
-				{serverError && <Toast message={serverError} />}
+				{serverError && <Toast message={serverError} variant="error" />}
 
 				<form onSubmit={(e) => void handleSubmit(e)} noValidate>
 					<FormInput
@@ -60,7 +60,7 @@ export function ForgotPasswordPage(): React.ReactElement {
 						className="btn btn--primary btn--full"
 						disabled={loading}
 						aria-busy={loading}
-						style={{marginTop: 8}}>
+						style={{marginTop: 0}}>
 						{loading ? t.forgotPassword.loadingBtn : t.forgotPassword.submitBtn}
 					</button>
 				</form>

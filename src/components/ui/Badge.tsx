@@ -9,6 +9,7 @@ interface BadgeProps {
 export function Badge({label}: BadgeProps): React.ReactElement {
 	return (
 		<span
+			title={label}
 			style={{
 				display: "inline-block",
 				background: "var(--color-dark)",
@@ -18,6 +19,11 @@ export function Badge({label}: BadgeProps): React.ReactElement {
 				fontSize: 11,
 				textTransform: "uppercase",
 				letterSpacing: "0.5px",
+				minWidth: 0,
+				maxWidth: "100%",
+				overflow: "hidden",
+				textOverflow: "ellipsis",
+				whiteSpace: "nowrap",
 			}}>
 			{label}
 		</span>

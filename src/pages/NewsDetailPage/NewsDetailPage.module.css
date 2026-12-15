@@ -25,6 +25,10 @@
 .saveBtn {
 	display: inline-flex;
 	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 170px; /* the same box for both languages and both states */
+	white-space: nowrap;
 	gap: 8px;
 	padding: 10px 18px;
 	background: var(--color-dark);
@@ -187,6 +191,7 @@
 	margin: 0 0 1em;
 	padding-left: 1.5em;
 	list-style: disc;
+	text-align: left; /* a list is aligned to the left unless the journalist chose otherwise */
 }
 
 .numbered {

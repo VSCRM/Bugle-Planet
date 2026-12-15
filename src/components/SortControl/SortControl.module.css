@@ -15,7 +15,9 @@
 	letter-spacing: 0.5px;
 	transition: var(--transition-fast);
 	white-space: nowrap;
-	flex-shrink: 0;
+	/* Fixed width: the button must not resize when its label changes. */
+	width: var(--sort-control-width, 168px);
+	flex: 0 0 var(--sort-control-width, 168px);
 	box-sizing: border-box;
 }
 

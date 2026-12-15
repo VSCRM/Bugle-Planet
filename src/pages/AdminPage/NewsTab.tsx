@@ -38,7 +38,7 @@ export function NewsTab(): React.ReactElement {
 			{message && (
 				<p
 					role={failed ? "alert" : "status"}
-					className={failed ? styles.error : styles.hint}>
+					className={failed ? styles.error : styles.status}>
 					{message}
 				</p>
 			)}
@@ -54,6 +54,14 @@ export function NewsTab(): React.ReactElement {
 			{articles.length > 0 && (
 				<div className={styles.scroll}>
 					<table className={styles.table}>
+						<colgroup>
+							<col className={styles.colNum} />
+							<col />
+							<col className={styles.colAuthor} />
+							<col className={styles.colDate} />
+							<col className={styles.colViews} />
+							<col className={styles.colAction} />
+						</colgroup>
 						<thead>
 							<tr>
 								<th scope="col">{t.admin.news.colNum}</th>

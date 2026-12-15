@@ -5,6 +5,8 @@
 }
 
 .backBtn {
+	box-sizing: border-box;
+	width: 90px; /* the same in both languages */
 	background: none;
 	border: none;
 	display: flex;
