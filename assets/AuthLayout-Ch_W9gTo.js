@@ -1,0 +1,1 @@
+import{t as e}from"./vendor-react-CdcdkOK7.js";var t={page:`_page_dhj9o_2`,container:`_container_dhj9o_10`,fadeIn:`_fadeIn_dhj9o_1`,title:`_title_dhj9o_22`},n=e();function r({children:e,title:r}){return(0,n.jsx)(`div`,{className:t.page,children:(0,n.jsxs)(`div`,{className:t.container,children:[r&&(0,n.jsx)(`h2`,{className:t.title,children:r}),e]})})}export{r as t};

@@ -13,8 +13,8 @@
 		<!-- ─── Security headers ──────────────────────────────────── -->
 		<!--
       CSP notes:
-        • 'unsafe-eval' is required by Zod (zod.js uses Function() internally
-          for regex compilation).  Remove once Zod ships a CSP-safe build.
+        • No 'unsafe-eval': Zod 4 detects that eval is blocked and falls back
+          to its non-JIT parser, so scripts may only come from this origin.
         • 'unsafe-inline' is required by the inline SPA redirect script.
         • frame-ancestors must be delivered as an HTTP response header —
           it is silently ignored inside a <meta> tag per the CSP spec.
@@ -25,16 +25,11 @@
 			http-equiv="Content-Security-Policy"
 			content="
         default-src 'self';
-        script-src  'self' 'unsafe-inline' 'unsafe-eval';
+        script-src  'self' 'unsafe-inline';
         style-src   'self' 'unsafe-inline' https://fonts.googleapis.com;
         font-src    'self' https://fonts.gstatic.com;
         img-src     'self' data: blob: https:;
-        connect-src 'self'
-                    http://localhost:3000
-                    https://react-shop-backend-jg62.onrender.com
-                    https://api.emailjs.com
-                    ws://localhost:5173
-                    ws://localhost:4173;
+        connect-src 'self' https://bugle-planet-backend.onrender.com https://api.emailjs.com;
         object-src  'none';
         base-uri    'self';
         form-action 'self';
@@ -55,9 +50,6 @@
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
 		<!-- ─── DNS-prefetch for API origin ──────────────────────── -->
-		<link
-			rel="dns-prefetch"
-			href="https://react-shop-backend-jg62.onrender.com" />
 		<link rel="dns-prefetch" href="https://images.unsplash.com" />
 
 		<title>Bugle Planet</title>
@@ -88,13 +80,14 @@
 				}
 			})(window.location);
 		</script>
-		<script type="module" crossorigin src="/Bugle-Planet/assets/index-DsWEVxKG.js"></script>
+		<script type="module" crossorigin src="/Bugle-Planet/assets/index-DlpWmdwV.js"></script>
 		<link rel="modulepreload" crossorigin href="/Bugle-Planet/assets/rolldown-runtime-aKtaBQYM.js">
-		<link rel="modulepreload" crossorigin href="/Bugle-Planet/assets/vendor-react-Dpr7XRA_.js">
-		<link rel="modulepreload" crossorigin href="/Bugle-Planet/assets/vendor-utils--ml7PM3a.js">
+		<link rel="modulepreload" crossorigin href="/Bugle-Planet/assets/vendor-react-CdcdkOK7.js">
+		<link rel="modulepreload" crossorigin href="/Bugle-Planet/assets/vendor-utils-BVZPSt6k.js">
 		<link rel="modulepreload" crossorigin href="/Bugle-Planet/assets/vendor-crypto-Br7KyZQ9.js">
-		<link rel="modulepreload" crossorigin href="/Bugle-Planet/assets/vendor-ui-pJ7czNf3.js">
-		<link rel="stylesheet" crossorigin href="/Bugle-Planet/assets/index-BIXL-8YC.css">
+		<link rel="modulepreload" crossorigin href="/Bugle-Planet/assets/vendor-ui-BqVy-d0Q.js">
+		<link rel="modulepreload" crossorigin href="/Bugle-Planet/assets/LocaleContext-BjvOQPbY.js">
+		<link rel="stylesheet" crossorigin href="/Bugle-Planet/assets/index-D-wC54Ow.css">
 	</head>
 	<body>
 		<div id="root"></div>

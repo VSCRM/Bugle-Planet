@@ -1,0 +1,1 @@
+import{t as e}from"./vendor-react-CdcdkOK7.js";import{t}from"./forms.module-Djai-zsw.js";var n=e();function r({message:e}){return e?(0,n.jsx)(`div`,{className:t.formError,role:`alert`,children:e}):null}export{r as t};
